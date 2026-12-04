@@ -64,10 +64,10 @@ export default function SpecialTestTake() {
         tg.enableClosingConfirmation?.();
 
         if (tg.setHeaderColor) {
-          try { tg.setHeaderColor('#121212'); } catch {}
+          try { tg.setHeaderColor('#111114'); } catch {}
         }
         if (tg.setBackgroundColor) {
-          try { tg.setBackgroundColor('#0d0d0d'); } catch {}
+          try { tg.setBackgroundColor('#09090b'); } catch {}
         }
 
         if (tg.initDataUnsafe?.user) {
@@ -409,10 +409,10 @@ export default function SpecialTestTake() {
 
   if (loading) {
     return (
-      <div className="fixed inset-0 z-30 bg-[#0d0d0d] flex items-center justify-center p-4">
+      <div className="fixed inset-0 z-30 bg-[#09090b] flex items-center justify-center p-4">
         <div className="flex flex-col items-center gap-3">
-          <div className="w-12 h-12 border-4 border-[#FEC204] border-t-transparent rounded-full animate-spin"></div>
-          <p className="text-white/60 font-medium">Test yuklanmoqda...</p>
+          <div className="w-10 h-10 border-2 border-[#FEC204] border-t-transparent rounded-full animate-spin"></div>
+          <p className="text-white/60 text-sm font-medium">Test yuklanmoqda...</p>
         </div>
       </div>
     );
@@ -420,18 +420,18 @@ export default function SpecialTestTake() {
 
   if (!testData) {
     return (
-      <div className="fixed inset-0 z-30 bg-[#0d0d0d] flex items-center justify-center p-4">
-        <div className="glass-panel p-8 max-w-md w-full text-center space-y-4 rounded-2xl border border-white/10">
-          <div className="w-16 h-16 bg-red-500/10 text-red-500 rounded-full flex items-center justify-center mx-auto">
-            <XCircle size={36} />
+      <div className="fixed inset-0 z-30 bg-[#09090b] flex items-center justify-center p-4">
+        <div className="bg-[#141417] p-8 max-w-md w-full text-center space-y-4 rounded-2xl border border-white/[0.08] shadow-2xl">
+          <div className="w-14 h-14 bg-red-500/10 border border-red-500/20 text-red-400 rounded-2xl flex items-center justify-center mx-auto">
+            <XCircle size={28} />
           </div>
-          <h2 className="text-2xl font-bold text-white">Test topilmadi</h2>
-          <p className="text-white/60 text-sm">
+          <h2 className="text-xl font-bold text-white">Test topilmadi</h2>
+          <p className="text-white/55 text-sm">
             Havola noto'g'ri bo'lishi yoki test o'qituvchi tomonidan o'chirilgan bo'lishi mumkin.
           </p>
           <button
             onClick={() => navigate('/')}
-            className="w-full py-3 bg-white/10 hover:bg-white/20 text-white font-bold rounded-xl transition-colors"
+            className="w-full h-11 bg-white/[0.06] hover:bg-white/10 border border-white/[0.08] text-white font-semibold text-sm rounded-xl transition-colors"
           >
             Bosh sahifaga qaytish
           </button>
@@ -444,12 +444,10 @@ export default function SpecialTestTake() {
   const isTestEnded = Boolean(testData.isEnded || testData.isClosed || testData.status === 'completed');
   if (isTestEnded) {
     return (
-      <div className="fixed inset-0 z-30 bg-[#0d0d0d] flex items-center justify-center p-4">
-        <div className="glass-panel p-6 sm:p-8 max-w-md w-full text-center space-y-5 rounded-3xl border border-rose-500/30 bg-[#161616] shadow-2xl relative overflow-hidden">
-          <div className="absolute -top-12 -right-12 w-32 h-32 bg-rose-500/10 rounded-full blur-2xl pointer-events-none" />
-          
-          <div className="w-16 h-16 bg-rose-500/15 text-rose-400 border border-rose-500/30 rounded-2xl flex items-center justify-center mx-auto shadow-lg shadow-rose-500/20">
-            <Lock size={32} />
+      <div className="fixed inset-0 z-30 bg-[#09090b] flex items-center justify-center p-4">
+        <div className="p-6 sm:p-8 max-w-md w-full text-center space-y-5 rounded-2xl border border-rose-500/25 bg-[#141417] shadow-2xl relative overflow-hidden">
+          <div className="w-14 h-14 bg-rose-500/10 text-rose-400 border border-rose-500/25 rounded-2xl flex items-center justify-center mx-auto">
+            <Lock size={26} />
           </div>
 
           <div className="space-y-2">
@@ -508,36 +506,36 @@ export default function SpecialTestTake() {
   // STAGE 1: ENTER NAME & SURNAME
   if (stage === 'name_input') {
     return (
-      <div className="fixed inset-0 z-30 overflow-y-auto overscroll-contain bg-[#0d0d0d] flex items-center justify-center p-4 py-8">
+      <div className="fixed inset-0 z-30 overflow-y-auto overscroll-contain bg-[#09090b] flex items-center justify-center p-4 py-8">
         <div className="max-w-lg w-full space-y-6">
           {/* Header Branding */}
           <div className="text-center space-y-2">
-            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#FEC204]/10 border border-[#FEC204]/30 text-[#FEC204] text-xs font-bold uppercase tracking-wider">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-xl bg-[#FEC204]/10 border border-[#FEC204]/25 text-[#FEC204] text-xs font-semibold uppercase tracking-wider">
               <Sparkles size={14} /> Maxsus Sertifikat Testi
             </div>
-            <h1 className="text-2xl sm:text-3xl font-black text-white">{testData.title}</h1>
-            <p className="text-white/50 text-sm">Milliy Sertifikat • Rasch modeli asosida tekshirish</p>
+            <h1 className="text-2xl sm:text-3xl font-bold text-white">{testData.title}</h1>
+            <p className="text-white/50 text-sm">Milliy Sertifikat · Rasch modeli asosida tekshirish</p>
           </div>
 
           {/* Form Card */}
-          <div className="glass-panel p-6 sm:p-8 rounded-3xl border border-white/10 bg-[#161616]/90 shadow-2xl space-y-6">
-            <div className="grid grid-cols-2 gap-3 text-center">
-              <div className="p-3 rounded-2xl bg-white/5 border border-white/5">
+          <div className="p-6 sm:p-8 rounded-2xl border border-white/[0.08] bg-[#141417] shadow-2xl space-y-6">
+            <div className="grid grid-cols-2 gap-3 text-center tabular-nums">
+              <div className="p-3.5 rounded-xl bg-black/30 border border-white/[0.06]">
                 <span className="text-xs text-white/50 block">Savollar soni</span>
-                <span className="text-lg font-black text-white">45 ta</span>
+                <span className="text-lg font-bold text-white">45 ta</span>
                 <span className="text-[11px] text-[#FEC204] block">(55 birlik)</span>
               </div>
-              <div className="p-3 rounded-2xl bg-white/5 border border-white/5">
+              <div className="p-3.5 rounded-xl bg-black/30 border border-white/[0.06]">
                 <span className="text-xs text-white/50 block">Baholash tizimi</span>
-                <span className="text-lg font-black text-[#FEC204]">Rasch</span>
+                <span className="text-lg font-bold text-[#FEC204]">Rasch</span>
                 <span className="text-[11px] text-white/50 block">A+, A, B+, B, C+, C</span>
               </div>
             </div>
 
             <form onSubmit={handleStartTest} className="space-y-5">
               {isTgMiniApp ? (
-                <div className="flex items-center justify-center gap-2 py-2 px-3 rounded-2xl bg-[#0088cc]/15 border border-[#0088cc]/30 text-[#38bdf8] text-xs font-bold">
-                  <Send size={14} className="shrink-0 text-[#38bdf8]" />
+                <div className="flex items-center justify-center gap-2 py-2 px-3 rounded-xl bg-sky-500/10 border border-sky-500/25 text-sky-400 text-xs font-semibold">
+                  <Send size={14} className="shrink-0 text-sky-400" />
                   <span>Telegram Mini App orqali ulandi {tgUser?.username ? `(@${tgUser.username})` : ''}</span>
                 </div>
               ) : (
@@ -546,7 +544,7 @@ export default function SpecialTestTake() {
                     href={`https://t.me/wissenedu_bot?start=special_${testId}`}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex items-center gap-1.5 py-1.5 px-3 rounded-xl bg-[#0088cc]/10 hover:bg-[#0088cc]/20 border border-[#0088cc]/25 text-[#38bdf8] text-xs font-medium transition-colors"
+                    className="inline-flex items-center gap-1.5 py-1.5 px-3 rounded-xl bg-sky-500/10 hover:bg-sky-500/15 border border-sky-500/25 text-sky-400 text-xs font-medium transition-colors"
                   >
                     <Send size={13} />
                     <span>Telegram Mini App orqali ochish</span>
@@ -556,21 +554,21 @@ export default function SpecialTestTake() {
               )}
 
               <div>
-                <label className="block text-sm font-bold text-white/80 mb-2">
-                  To'liq ism va familiyangiz: <span className="text-red-400">*</span>
+                <label className="block text-xs font-semibold uppercase tracking-wider text-white/60 mb-2">
+                  To'liq ism va familiyangiz <span className="text-red-400">*</span>
                 </label>
                 <div className="relative">
-                  <User className="absolute left-4 top-1/2 -translate-y-1/2 text-white/40" size={20} />
+                  <User className="absolute left-3.5 top-1/2 -translate-y-1/2 text-white/40" size={18} />
                   <input
                     type="text"
                     required
                     value={studentName}
                     onChange={(e) => setStudentName(e.target.value)}
                     placeholder="Masalan: Sardor Aliyev"
-                    className="w-full bg-white/5 border border-white/10 focus:border-[#FEC204] rounded-2xl pl-12 pr-4 py-3.5 text-white font-medium placeholder-white/30 focus:outline-none transition-colors"
+                    className="w-full bg-black/40 border border-white/10 focus:border-[#FEC204] rounded-xl h-11 pl-11 pr-4 text-sm text-white font-medium placeholder:text-white/30 focus:outline-none transition-colors"
                   />
                 </div>
-                <p className="text-[12px] text-white/40 mt-1.5">
+                <p className="text-xs text-white/45 mt-1.5">
                   Ushbu ism-familiya test yakunidagi Rasch sertifikati natijasida qayd etiladi.
                 </p>
               </div>
@@ -578,10 +576,10 @@ export default function SpecialTestTake() {
               <button
                 type="submit"
                 disabled={!studentName.trim()}
-                className="w-full bg-[#FEC204] hover:bg-[#FEC204]/90 disabled:opacity-50 text-black py-4 rounded-2xl font-black text-lg transition-all flex items-center justify-center gap-2 shadow-lg shadow-[#FEC204]/20 active:scale-[0.99]"
+                className="w-full bg-[#FEC204] hover:bg-[#eab308] disabled:opacity-50 text-[#09090b] h-12 rounded-xl font-semibold text-base transition-colors flex items-center justify-center gap-2"
               >
                 <span>Testni boshlash</span>
-                <ArrowRight size={20} />
+                <ArrowRight size={18} />
               </button>
             </form>
           </div>
@@ -593,15 +591,12 @@ export default function SpecialTestTake() {
   // STAGE 3: RESULT SCREEN (RASCH EVALUATION COMPLETED)
   if (stage === 'result' && myResult) {
     return (
-      <div className="fixed inset-0 z-30 overflow-y-auto overscroll-contain bg-[#0a0a0a] text-white p-4 sm:p-6 md:p-10 flex flex-col items-center">
-        <div className="max-w-2xl w-full space-y-6 animate-in fade-in zoom-in-95 duration-300 pb-16">
+      <div className="fixed inset-0 z-30 overflow-y-auto overscroll-contain bg-[#09090b] text-white p-4 sm:p-6 md:p-10 flex flex-col items-center">
+        <div className="max-w-2xl w-full space-y-6 pb-16">
           {/* Main Certificate Card */}
-          <div className="glass-panel p-6 sm:p-10 rounded-3xl border border-white/10 bg-[#161616]/95 text-center relative overflow-hidden shadow-2xl">
-            {/* Top decorative glow */}
-            <div className="absolute top-0 left-1/2 -translate-x-1/2 w-72 h-32 bg-[#FEC204]/10 blur-3xl pointer-events-none rounded-full"></div>
-
-            <div className="w-16 h-16 bg-[#FEC204]/20 text-[#FEC204] rounded-2xl flex items-center justify-center mx-auto mb-4 border border-[#FEC204]/30 shadow-lg">
-              <Award size={36} />
+          <div className="p-6 sm:p-10 rounded-2xl border border-white/[0.08] bg-[#141417] text-center relative overflow-hidden shadow-2xl">
+            <div className="w-14 h-14 bg-[#FEC204]/10 text-[#FEC204] rounded-2xl flex items-center justify-center mx-auto mb-4 border border-[#FEC204]/25">
+              <Award size={28} />
             </div>
 
             <span className="text-xs uppercase tracking-widest text-[#FEC204] font-black">
@@ -676,9 +671,9 @@ export default function SpecialTestTake() {
   const totalQuestions = testData.questions?.length || 45;
 
   return (
-    <div className="fixed inset-0 z-30 overflow-y-auto overscroll-contain bg-[#0a0a0a] text-white flex flex-col">
+    <div className="fixed inset-0 z-30 overflow-y-auto overscroll-contain bg-[#09090b] text-white flex flex-col">
       {/* Sticky Top Header */}
-      <header className="sticky top-0 z-40 bg-[#141414]/95 backdrop-blur-md border-b border-white/10 px-4 py-3 sm:px-6">
+      <header className="sticky top-0 z-40 bg-[#111114]/95 backdrop-blur-md border-b border-white/[0.08] px-4 py-3 sm:px-6">
         <div className="max-w-6xl mx-auto flex items-center justify-between gap-4">
           <div className="min-w-0">
             <h1 className="text-base sm:text-lg font-bold text-white truncate">{testData.title}</h1>
@@ -688,7 +683,7 @@ export default function SpecialTestTake() {
           </div>
 
           <div className="flex items-center gap-3 shrink-0">
-            <div className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/5 border border-white/10 text-xs font-bold text-white/80">
+            <div className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-black/40 border border-white/[0.08] text-xs font-semibold text-white/80 tabular-nums">
               <span>Belgilandi:</span>
               <span className="text-[#FEC204]">{answeredCount}</span>
               <span className="text-white/40">/ {totalQuestions}</span>
@@ -697,16 +692,16 @@ export default function SpecialTestTake() {
             <button
               onClick={handleSubmit}
               disabled={isSubmitting}
-              className="px-4 py-2 sm:px-6 sm:py-2.5 bg-[#FEC204] hover:bg-[#FEC204]/90 disabled:opacity-50 text-black text-sm font-black rounded-xl transition-all flex items-center gap-2 shadow-lg shadow-[#FEC204]/10"
+              className="px-4 h-10 sm:px-5 bg-[#FEC204] hover:bg-[#eab308] disabled:opacity-50 text-[#09090b] text-sm font-semibold rounded-xl transition-colors flex items-center gap-2"
             >
               {isSubmitting ? (
                 <>
-                  <div className="w-4 h-4 border-2 border-black border-t-transparent rounded-full animate-spin"></div>
+                  <div className="w-4 h-4 border-2 border-[#09090b] border-t-transparent rounded-full animate-spin"></div>
                   <span>Baholanmoqda...</span>
                 </>
               ) : (
                 <>
-                  <Send size={16} />
+                  <Send size={15} />
                   <span>Javoblarni yuborish</span>
                 </>
               )}
@@ -717,13 +712,12 @@ export default function SpecialTestTake() {
 
       {/* Main Content: Answers Sheet Grid */}
       <main className="flex-1 max-w-6xl w-full mx-auto p-4 sm:p-6 md:p-8 space-y-6">
-        {/* Helper instructions banner */}
-        <div className="p-4 rounded-2xl bg-white/5 border border-white/10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-sm text-white/70">
+        <div className="p-4 rounded-2xl bg-[#141417] border border-white/[0.08] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-sm text-white/70">
           <div>
             <strong className="text-white block font-bold mb-0.5">Javoblar varaqasi</strong>
             Savollar uchun to'g'ri javobni tanlang yoki ochiq savollarga javobingizni yozing.
           </div>
-          <div className="sm:hidden font-bold text-xs text-[#FEC204]">
+          <div className="sm:hidden font-semibold text-xs text-[#FEC204] tabular-nums">
             Belgilandi: {answeredCount} / {totalQuestions}
           </div>
         </div>
@@ -733,20 +727,20 @@ export default function SpecialTestTake() {
           {testData.questions.map((q, i) => (
             <div
               key={q.id}
-              className={`p-4 rounded-2xl border transition-all flex flex-col items-center gap-3 relative ${
+              className={`p-4 rounded-2xl border transition-colors flex flex-col items-center gap-3 relative ${
                 q.isOpenEnded
                   ? (userAnswers[`${q.id}_0`] || userAnswers[`${q.id}_1`])
-                    ? 'border-[#FEC204]/40 bg-[#FEC204]/5'
-                    : 'border-white/10 bg-white/5'
+                    ? 'border-[#FEC204]/40 bg-[#141417]'
+                    : 'border-white/[0.08] bg-[#141417]'
                   : userAnswers[q.id] !== undefined
-                  ? 'border-[#FEC204]/40 bg-[#FEC204]/5'
-                  : 'border-white/10 bg-white/5'
+                  ? 'border-[#FEC204]/40 bg-[#141417]'
+                  : 'border-white/[0.08] bg-[#141417]'
               }`}
             >
               <div className="flex items-center justify-between w-full">
-                <span className="font-bold text-white/80 text-base">{i + 1}-savol</span>
+                <span className="font-bold text-white/85 text-sm tabular-nums">{i + 1}-savol</span>
                 {q.isOpenEnded && (
-                  <span className="text-[10px] uppercase font-bold px-2 py-0.5 rounded-md bg-blue-500/20 text-blue-300">
+                  <span className="text-[10px] uppercase font-semibold px-2 py-0.5 rounded-md bg-sky-500/15 border border-sky-500/25 text-sky-400">
                     Ochiq
                   </span>
                 )}
@@ -784,10 +778,10 @@ export default function SpecialTestTake() {
                         type="button"
                         key={optIndex}
                         onClick={() => handleSelectOption(q.id, optIndex)}
-                        className={`w-10 h-10 rounded-full font-bold text-sm flex items-center justify-center transition-all ${
+                        className={`w-10 h-10 rounded-xl font-bold text-sm border flex items-center justify-center transition-colors ${
                           isSelected
-                            ? 'bg-[#FEC204] text-black font-black scale-105 shadow-md shadow-[#FEC204]/30'
-                            : 'bg-white/10 text-white/70 hover:bg-white/20 hover:text-white'
+                            ? 'bg-[#FEC204] border-[#FEC204] text-[#09090b]'
+                            : 'bg-black/40 border-white/10 text-white/75 hover:border-white/30 hover:text-white'
                         }`}
                       >
                         {ALPHABET[optIndex]}
@@ -805,16 +799,16 @@ export default function SpecialTestTake() {
           <button
             onClick={handleSubmit}
             disabled={isSubmitting}
-            className="w-full max-w-md py-4 px-6 bg-[#FEC204] hover:bg-[#FEC204]/90 disabled:opacity-50 text-black text-lg font-black rounded-2xl transition-all flex items-center justify-center gap-2 shadow-xl shadow-[#FEC204]/20 active:scale-[0.99]"
+            className="w-full max-w-md h-12 px-6 bg-[#FEC204] hover:bg-[#eab308] disabled:opacity-50 text-[#09090b] text-base font-semibold rounded-xl transition-colors flex items-center justify-center gap-2"
           >
             {isSubmitting ? (
               <>
-                <div className="w-5 h-5 border-2 border-black border-t-transparent rounded-full animate-spin"></div>
+                <div className="w-5 h-5 border-2 border-[#09090b] border-t-transparent rounded-full animate-spin"></div>
                 <span>Natija Rasch modeli bo'yicha hisoblanmoqda...</span>
               </>
             ) : (
               <>
-                <Send size={20} />
+                <Send size={18} />
                 <span>Javoblarni yuborish va natijani ko'rish</span>
               </>
             )}

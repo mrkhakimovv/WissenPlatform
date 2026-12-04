@@ -19,7 +19,7 @@ export function Badge({ children, variant = 'gray', className, ...props }: Badge
   return (
     <span 
       className={cn(
-        "text-[10px] px-2 py-0.5 rounded-full border leading-none inline-flex items-center justify-center font-bold",
+        "text-[11px] px-2.5 py-0.5 rounded-lg border leading-tight inline-flex items-center justify-center font-semibold",
         variants[variant],
         className
       )}

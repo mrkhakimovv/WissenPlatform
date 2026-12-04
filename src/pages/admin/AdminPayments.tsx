@@ -221,369 +221,504 @@ export default function AdminPayments() {
   const years = Array.from(new Set(payments.map(p => p.year).concat(new Date().getFullYear()))).sort((a: any, b: any) => b - a);
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col gap-6 mb-6">
-        <div className="flex flex-col gap-4">
-           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-             <div>
-               <h2 className="text-white text-xl font-black tracking-tight">To'lovlar statistikasi</h2>
-               <p className="text-white/40 text-[13px] font-medium mt-1">Oylik to'lovlar va qarzdorliklar</p>
-             </div>
-             
-             <div className="flex items-center gap-2">
-                <div className="relative flex-1 md:w-64">
-                  <input 
-                    type="text"
-                    placeholder="O'quvchi izlash..."
-                    value={searchTerm}
-                    onChange={(e) => setSearchTerm(e.target.value)}
-                    className="w-full bg-[#1a1a1a] border border-white/10 rounded-xl px-4 py-2 text-white text-sm focus:outline-none focus:border-[#FEC204] transition-colors"
-                  />
-                </div>
-                <select value={filterMonth} onChange={e=>setFilterMonth(Number(e.target.value))} className="glass-panel py-2 px-3 outline-none text-sm text-[color:var(--theme-text-primary)] rounded-xl border border-white/10" style={{ colorScheme: "dark" }}>
-                  {months.map((m, i) => <option key={m} value={i+1} className="bg-[#1a1a1a]">{m}</option>)}
-                </select>
-                <select value={filterGroup} onChange={e=>setFilterGroup(e.target.value)} className="glass-panel py-2 px-3 outline-none text-sm text-[color:var(--theme-text-primary)] rounded-xl border border-white/10" style={{ colorScheme: "dark" }}>
-                  <option value="all" className="bg-[#1a1a1a]">Barcha guruhlar</option>
-                  {groups.map(g => <option key={g.id} value={g.id} className="bg-[#1a1a1a]">{g.name}</option>)}
-                </select>
-                <select value={filterYear} onChange={e=>setFilterYear(Number(e.target.value))} className="glass-panel py-2 px-3 outline-none text-sm text-[color:var(--theme-text-primary)] rounded-xl border border-white/10" style={{ colorScheme: "dark" }}>
-                  {years.map(y => <option key={y} value={y} className="bg-[#1a1a1a]">{y}</option>)}
-                </select>
-             </div>
-           </div>
+    <div className="space-y-6 pb-8">
+      <div className="flex flex-col gap-5">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div>
+            <h2 className="text-xl md:text-2xl font-extrabold text-white tracking-tight">
+              To&apos;lovlar statistikasi
+            </h2>
+            <p className="text-xs font-semibold text-white/45 mt-0.5">
+              Oylik to&apos;lovlar va qarzdorliklar nazorati
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            <input
+              type="text"
+              placeholder="O'quvchi izlash..."
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              className="w-full sm:w-56 bg-[#141417] border border-white/10 rounded-xl px-3.5 h-10 text-white text-sm focus:outline-none focus:border-[#FEC204]/60 transition-colors"
+            />
+            <select
+              value={filterMonth}
+              onChange={(e) => setFilterMonth(Number(e.target.value))}
+              className="bg-[#141417] h-10 px-3 outline-none text-xs font-semibold text-white rounded-xl border border-white/10 [color-scheme:dark]"
+            >
+              {months.map((m, i) => (
+                <option key={m} value={i + 1} className="bg-[#141417]">
+                  {m}
+                </option>
+              ))}
+            </select>
+            <select
+              value={filterGroup}
+              onChange={(e) => setFilterGroup(e.target.value)}
+              className="bg-[#141417] h-10 px-3 outline-none text-xs font-semibold text-white rounded-xl border border-white/10 [color-scheme:dark]"
+            >
+              <option value="all" className="bg-[#141417]">
+                Barcha guruhlar
+              </option>
+              {groups.map((g) => (
+                <option key={g.id} value={g.id} className="bg-[#141417]">
+                  {g.name}
+                </option>
+              ))}
+            </select>
+            <select
+              value={filterYear}
+              onChange={(e) => setFilterYear(Number(e.target.value))}
+              className="bg-[#141417] h-10 px-3 outline-none text-xs font-semibold text-white rounded-xl border border-white/10 [color-scheme:dark] tabular-nums"
+            >
+              {years.map((y) => (
+                <option key={y} value={y} className="bg-[#141417]">
+                  {y}
+                </option>
+              ))}
+            </select>
+          </div>
         </div>
 
         {/* Stats Grid */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-          <div className="glass-panel p-4 md:p-5">
-            <div className="text-[11px] font-bold text-white/40 uppercase tracking-widest mb-1">Kutilayotgan</div>
-            <div className="text-lg md:text-xl font-black text-white">{totalExpected.toLocaleString()} <span className="text-sm font-medium text-white/40">so'm</span></div>
-            <div className="text-[11px] font-bold text-white/30 mt-2">Jami o'quvchilar: {activeStudents.length - forgivenStudentsCount} ta</div>
-          </div>
-          <div className="glass-panel p-4 md:p-5 relative overflow-hidden">
-            <div className="absolute inset-0 bg-green-500/5"></div>
-            <div className="relative">
-              <div className="text-[11px] font-bold text-green-500/60 uppercase tracking-widest mb-1">Yig'ildi</div>
-              <div className="text-lg md:text-xl font-black text-green-400">{collectedAmount.toLocaleString()} <span className="text-sm font-medium text-green-500/40">so'm</span></div>
-              <div className="text-[11px] font-bold text-green-500/40 mt-2">To'laganlar: {paidStudentsCount} ta</div>
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-3.5 md:gap-4">
+          <div className="bg-[#141417] border border-white/[0.08] rounded-2xl p-4 md:p-5">
+            <div className="text-[11px] font-bold text-white/45 uppercase tracking-wider mb-1.5">
+              Kutilayotgan
+            </div>
+            <div className="text-lg md:text-xl font-extrabold text-white tabular-nums">
+              {totalExpected.toLocaleString()}{' '}
+              <span className="text-xs font-medium text-white/40">so&apos;m</span>
+            </div>
+            <div className="text-[11px] font-medium text-white/40 mt-2 tabular-nums">
+              Jami: {activeStudents.length - forgivenStudentsCount} ta o&apos;quvchi
             </div>
           </div>
-          <div className="glass-panel p-4 md:p-5 relative overflow-hidden">
-            <div className="absolute inset-0 bg-red-500/5"></div>
-            <div className="relative">
-              <div className="text-[11px] font-bold text-red-500/60 uppercase tracking-widest mb-1">Qarzdorlik</div>
-              <div className="text-lg md:text-xl font-black text-red-400">{totalDebt.toLocaleString()} <span className="text-sm font-medium text-red-500/40">so'm</span></div>
-              <div className="text-[11px] font-bold text-red-500/40 mt-2">To'lamaganlar: {activeStudents.length - forgivenStudentsCount - paidStudentsCount} ta</div>
+
+          <div className="bg-[#141417] border border-emerald-500/20 rounded-2xl p-4 md:p-5">
+            <div className="text-[11px] font-bold text-emerald-400/75 uppercase tracking-wider mb-1.5">
+              Yig&apos;ildi
+            </div>
+            <div className="text-lg md:text-xl font-extrabold text-emerald-400 tabular-nums">
+              {collectedAmount.toLocaleString()}{' '}
+              <span className="text-xs font-medium text-emerald-400/50">so&apos;m</span>
+            </div>
+            <div className="text-[11px] font-medium text-emerald-400/60 mt-2 tabular-nums">
+              To&apos;laganlar: {paidStudentsCount} ta
             </div>
           </div>
-          <div className="glass-panel p-4 md:p-5">
-             <div className="text-[11px] font-bold text-white/40 uppercase tracking-widest mb-1">Bajarildi</div>
-             <div className="text-lg md:text-xl font-black text-[#FEC204]">{activeStudents.length - forgivenStudentsCount > 0 ? Math.round((paidStudentsCount / (activeStudents.length - forgivenStudentsCount)) * 100) : 0}%</div>
-             <div className="w-full bg-white/5 h-1.5 rounded-full mt-3 overflow-hidden">
-                <div className="h-full bg-[#FEC204] rounded-full" style={{ width: `${activeStudents.length - forgivenStudentsCount > 0 ? Math.round((paidStudentsCount / (activeStudents.length - forgivenStudentsCount)) * 100) : 0}%` }}></div>
-             </div>
+
+          <div className="bg-[#141417] border border-rose-500/20 rounded-2xl p-4 md:p-5">
+            <div className="text-[11px] font-bold text-rose-400/75 uppercase tracking-wider mb-1.5">
+              Qarzdorlik
+            </div>
+            <div className="text-lg md:text-xl font-extrabold text-rose-400 tabular-nums">
+              {totalDebt.toLocaleString()}{' '}
+              <span className="text-xs font-medium text-rose-400/50">so&apos;m</span>
+            </div>
+            <div className="text-[11px] font-medium text-rose-400/60 mt-2 tabular-nums">
+              Qarzdorlar: {activeStudents.length - forgivenStudentsCount - paidStudentsCount} ta
+            </div>
+          </div>
+
+          <div className="bg-[#141417] border border-white/[0.08] rounded-2xl p-4 md:p-5">
+            <div className="text-[11px] font-bold text-white/45 uppercase tracking-wider mb-1.5">
+              Bajarildi
+            </div>
+            <div className="text-lg md:text-xl font-extrabold text-[#FEC204] tabular-nums">
+              {activeStudents.length - forgivenStudentsCount > 0
+                ? Math.round((paidStudentsCount / (activeStudents.length - forgivenStudentsCount)) * 100)
+                : 0}
+              %
+            </div>
+            <div className="w-full bg-white/[0.07] h-1.5 rounded-full mt-3 overflow-hidden">
+              <div
+                className="h-full bg-[#FEC204] rounded-full transition-all"
+                style={{
+                  width: `${
+                    activeStudents.length - forgivenStudentsCount > 0
+                      ? Math.round((paidStudentsCount / (activeStudents.length - forgivenStudentsCount)) * 100)
+                      : 0
+                  }%`
+                }}
+              />
+            </div>
           </div>
         </div>
-
       </div>
-      
-      {/* So'nggi to'lovlar bloki (xatoliklarni o'chirish uchun) */}
-      <div className="glass-panel p-4 md:p-5 mb-6">
-         <h3 className="text-white text-base font-bold mb-4 flex items-center gap-2">
-           <svg className="w-5 h-5 text-[#FEC204]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-           </svg>
-           So'nggi qabul qilingan to'lovlar
-         </h3>
-         <div className="flex flex-col gap-2 max-h-[250px] overflow-y-auto pr-2 custom-scrollbar">
-            {payments.filter(p => p.month === filterMonth && p.year === filterYear).sort((a,b) => new Date(b.paidAt || 0).getTime() - new Date(a.paidAt || 0).getTime()).slice(0, 20).map(p => {
-               const st = students.find(s => s.id === p.studentId);
-               return (
-                  <div key={p.id} className="flex items-center justify-between p-3 bg-white/5 rounded-xl border border-white/5 hover:bg-white/10 transition-colors">
-                     <div className="flex flex-col">
-                        <span className="text-white font-medium text-sm">{st ? st.fullName : "Noma'lum o'quvchi"}</span>
-                        <div className="flex items-center gap-2 mt-1">
-                           <span className="text-[#FEC204] font-bold text-xs">{(Number(p.amount) || 0).toLocaleString()} UZS</span>
-                           <span className="text-white/30 text-[10px]">
-                              {p.paidAt ? new Date(p.paidAt).toLocaleString('uz-UZ') : ''}
-                           </span>
-                           {p.status === 'forgiven' && <span className="bg-green-500/20 text-green-400 text-[9px] px-1.5 py-0.5 rounded font-bold uppercase">Kechilgan</span>}
-                        </div>
-                     </div>
-                     <button 
-                        onClick={() => handleDelete(p.id)} 
-                        className="relative z-10 w-8 h-8 flex items-center justify-center rounded-lg bg-red-500/10 text-red-400 hover:bg-red-500/20 hover:text-red-300 transition-colors pointer-events-auto"
-                        title="To'lovni bekor qilish"
-                     >
-                        <Trash2 size={14} />
-                     </button>
+
+      {/* Recent payments */}
+      <div className="bg-[#141417] border border-white/[0.08] rounded-2xl p-4 md:p-5">
+        <h3 className="text-white text-sm md:text-base font-bold mb-3.5">
+          So&apos;nggi qabul qilingan to&apos;lovlar
+        </h3>
+        <div className="flex flex-col gap-2 max-h-[240px] overflow-y-auto pr-1 custom-scrollbar">
+          {payments
+            .filter((p) => p.month === filterMonth && p.year === filterYear)
+            .sort((a, b) => new Date(b.paidAt || 0).getTime() - new Date(a.paidAt || 0).getTime())
+            .slice(0, 20)
+            .map((p) => {
+              const st = students.find((s) => s.id === p.studentId);
+              return (
+                <div
+                  key={p.id}
+                  className="flex items-center justify-between p-3 bg-black/35 rounded-xl border border-white/[0.06] hover:border-white/[0.12] transition-colors"
+                >
+                  <div className="flex flex-col min-w-0">
+                    <span className="text-white font-semibold text-sm truncate">
+                      {st ? st.fullName : "Noma'lum o'quvchi"}
+                    </span>
+                    <div className="flex items-center gap-2 mt-0.5 tabular-nums text-xs">
+                      <span className="text-[#FEC204] font-bold">
+                        {(Number(p.amount) || 0).toLocaleString()} UZS
+                      </span>
+                      <span className="text-white/25">·</span>
+                      <span className="text-white/40 text-[11px]">
+                        {p.paidAt ? new Date(p.paidAt).toLocaleString('uz-UZ') : ''}
+                      </span>
+                      {p.status === 'forgiven' && (
+                        <span className="text-emerald-400 text-[10px] font-bold">· Kechilgan</span>
+                      )}
+                    </div>
                   </div>
-               );
+                  <button
+                    type="button"
+                    onClick={() => handleDelete(p.id)}
+                    className="w-8 h-8 flex items-center justify-center rounded-xl bg-rose-500/10 text-rose-400 hover:bg-rose-500/20 transition-colors shrink-0"
+                    title="To'lovni bekor qilish"
+                  >
+                    <Trash2 size={14} />
+                  </button>
+                </div>
+              );
             })}
-            {payments.filter(p => p.month === filterMonth && p.year === filterYear).length === 0 && (
-               <div className="text-center text-white/40 text-sm py-4">Bu oy uchun to'lovlar yo'q</div>
-            )}
-         </div>
+          {payments.filter((p) => p.month === filterMonth && p.year === filterYear).length === 0 && (
+            <div className="text-center text-white/40 text-xs py-5">Bu oy uchun to&apos;lovlar yo&apos;q</div>
+          )}
+        </div>
       </div>
 
-      <div className="space-y-4 md:space-y-0 md:grid md:grid-cols-2 lg:grid-cols-3 md:gap-4 pb-20">
+      {/* Students payment cards */}
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 pb-16">
         {activeStudents
-        .filter(s => {
-           if (searchTerm !== '' && !s.fullName?.toLowerCase().includes(searchTerm.toLowerCase())) return false;
-           if (filterGroup !== 'all') {
+          .filter((s) => {
+            if (searchTerm !== '' && !s.fullName?.toLowerCase().includes(searchTerm.toLowerCase())) return false;
+            if (filterGroup !== 'all') {
               if (s.groups && Array.isArray(s.groups)) {
-                 if (!s.groups.includes(filterGroup)) return false;
+                if (!s.groups.includes(filterGroup)) return false;
               } else if (s.groupId) {
-                 if (s.groupId !== filterGroup) return false;
+                if (s.groupId !== filterGroup) return false;
               } else {
-                 return false;
+                return false;
               }
-           }
-           return true;
-        })
-        .sort((a, b) => {
-           const debtA = getDebtInfo(a).totalDebt;
-           const debtB = getDebtInfo(b).totalDebt;
-           if ((debtA > 0 && debtB > 0) || (debtA === 0 && debtB === 0)) {
+            }
+            return true;
+          })
+          .sort((a, b) => {
+            const debtA = getDebtInfo(a).totalDebt;
+            const debtB = getDebtInfo(b).totalDebt;
+            if ((debtA > 0 && debtB > 0) || (debtA === 0 && debtB === 0)) {
               return (a.fullName || '').localeCompare(b.fullName || '');
-           }
-           return debtA > 0 ? -1 : 1;
-        })
-        .map(student => {
-          const debtInfo = getDebtInfo(student);
-          const isFullyPaid = debtInfo.totalDebt === 0;
-          const initials = student.fullName?.substring(0,2).toUpperCase() || 'ST';
-          
-          return (
-            <div key={student.id} className="glass-panel p-4 flex flex-col gap-4 relative overflow-hidden group">
-              {/* Initials & Name */}
-              <div className="flex items-center gap-4">
-                <div className="w-12 h-12 shrink-0 rounded-2xl bg-gradient-to-br from-white/10 to-white/5 flex items-center justify-center font-black text-lg text-white border border-white/5">
-                  {initials}
+            }
+            return debtA > 0 ? -1 : 1;
+          })
+          .map((student) => {
+            const debtInfo = getDebtInfo(student);
+            const isFullyPaid = debtInfo.totalDebt === 0;
+            const initials = student.fullName?.substring(0, 2).toUpperCase() || 'ST';
+
+            return (
+              <div
+                key={student.id}
+                className="bg-[#141417] border border-white/[0.08] hover:border-white/[0.15] rounded-2xl p-4 md:p-5 flex flex-col gap-4 transition-colors"
+              >
+                <div className="flex items-start justify-between gap-3">
+                  <div className="flex items-center gap-3 min-w-0">
+                    <div className="w-11 h-11 shrink-0 rounded-xl bg-white/[0.05] border border-white/10 flex items-center justify-center font-bold text-sm text-white">
+                      {initials}
+                    </div>
+                    <div className="min-w-0">
+                      <p className="text-white font-bold text-sm truncate">{student.fullName}</p>
+                      {editingFeeId === student.id ? (
+                        <div className="flex items-center gap-1.5 mt-1">
+                          <input
+                            type="number"
+                            value={newFee}
+                            onChange={(e) => setNewFee(e.target.value)}
+                            className="bg-black/50 border border-white/15 text-white text-xs px-2 py-1 rounded-lg w-24 outline-none focus:border-[#FEC204]/60"
+                          />
+                          <button
+                            type="button"
+                            onClick={() => handleUpdateFee(student.id)}
+                            className="w-6 h-6 bg-emerald-500/20 text-emerald-400 rounded-lg flex items-center justify-center hover:bg-emerald-500/30"
+                          >
+                            <Check size={12} />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setEditingFeeId(null)}
+                            className="w-6 h-6 bg-white/10 text-white/60 rounded-lg flex items-center justify-center hover:bg-white/20"
+                          >
+                            <X size={12} />
+                          </button>
+                        </div>
+                      ) : (
+                        <div className="flex items-center gap-1.5 mt-0.5">
+                          <p className="text-white/45 text-xs tabular-nums truncate">
+                            {(Number(student.monthlyFee) || 0).toLocaleString()} so&apos;m/oy
+                          </p>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setEditingFeeId(student.id);
+                              setNewFee(student.monthlyFee?.toString() || '');
+                            }}
+                            className="text-white/30 hover:text-[#FEC204] transition-colors"
+                          >
+                            <Edit2 size={12} />
+                          </button>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+
+                  {isFullyPaid && (
+                    <span className="bg-emerald-500/12 border border-emerald-500/25 text-emerald-400 text-[10px] font-bold px-2 py-0.5 rounded-lg shrink-0">
+                      To&apos;langan
+                    </span>
+                  )}
                 </div>
-                <div className="flex-1 min-w-0">
-                  <p className="text-white font-bold truncate">{student.fullName}</p>
-                  
-                  {/* Monthly Fee Edit */}
-                  {editingFeeId === student.id ? (
-                     <div className="flex items-center gap-2 mt-1">
-                        <input 
-                           type="number" 
-                           value={newFee}
-                           onChange={(e) => setNewFee(e.target.value)}
-                           className="bg-[#1a1a1a] border border-white/10 text-white text-[11px] px-2 py-1 rounded w-24 outline-none focus:border-[#FEC204]/50"
-                        />
-                        <button onClick={() => handleUpdateFee(student.id)} className="w-6 h-6 bg-green-500/20 text-green-400 rounded flex items-center justify-center hover:bg-green-500/30 transition-colors">
-                           <Check size={12} />
+
+                <div
+                  onClick={() => {
+                    setHistoryModalStudent(student);
+                    setHistoryModalYear(filterYear);
+                  }}
+                  className="grid grid-cols-2 gap-3 bg-black/35 rounded-xl p-3 border border-white/[0.06] cursor-pointer hover:border-white/15 transition-colors tabular-nums"
+                >
+                  <div>
+                    <span className="text-[10px] text-white/40 uppercase tracking-wider font-bold mb-0.5 block">
+                      Ushbu oy
+                    </span>
+                    <p
+                      className={`text-xs font-bold ${
+                        debtInfo.currentMonthDebt > 0 ? 'text-[#FEC204]' : 'text-emerald-400'
+                      }`}
+                    >
+                      {debtInfo.currentMonthDebt > 0
+                        ? `-${debtInfo.currentMonthDebt.toLocaleString()}`
+                        : "To'langan"}
+                    </p>
+                  </div>
+                  <div>
+                    <span className="text-[10px] text-white/40 uppercase tracking-wider font-bold mb-0.5 block">
+                      Boshqa oylar
+                    </span>
+                    <p
+                      className={`text-xs font-bold ${
+                        debtInfo.otherMonthsDebt > 0 ? 'text-rose-400' : 'text-emerald-400'
+                      }`}
+                    >
+                      {debtInfo.otherMonthsDebt > 0 ? `-${debtInfo.otherMonthsDebt.toLocaleString()}` : "Yo'q"}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex items-center justify-between mt-auto pt-3 border-t border-white/[0.06] tabular-nums">
+                  <div>
+                    <span className="text-[10px] text-white/40 font-bold uppercase tracking-wider block">
+                      Ushbu oy qarzi
+                    </span>
+                    <p
+                      className={`text-base font-extrabold ${
+                        debtInfo.currentMonthDebt === 0 ? 'text-emerald-400' : 'text-rose-400'
+                      }`}
+                    >
+                      {debtInfo.currentMonthDebt.toLocaleString()}{' '}
+                      <span className="text-[10px] font-medium text-white/40">UZS</span>
+                    </p>
+                  </div>
+
+                  {!isFullyPaid && (
+                    <div className="flex gap-2">
+                      {debtInfo.totalDebt > 0 && (
+                        <button
+                          type="button"
+                          onClick={() => handleForgiveDebt(student.id, debtInfo.totalDebt)}
+                          title="Qarzdorlikni kechish"
+                          className="w-9 h-9 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] flex items-center justify-center border border-white/[0.08] text-white/50 hover:text-white transition-colors"
+                        >
+                          <X size={15} />
                         </button>
-                        <button onClick={() => setEditingFeeId(null)} className="w-6 h-6 bg-white/10 text-white/50 rounded flex items-center justify-center hover:bg-white/20 transition-colors">
-                           <X size={12} />
-                        </button>
-                     </div>
-                  ) : (
-                     <div className="flex items-center gap-2 mt-0.5">
-                        <p className="text-white/40 text-[11px] font-medium truncate">Oylik to'lov: {(Number(student.monthlyFee)||0).toLocaleString()} so'm</p>
-                        <button onClick={() => { setEditingFeeId(student.id); setNewFee(student.monthlyFee?.toString() || ''); }} className="text-white/20 hover:text-[#FEC204] transition-colors">
-                           <Edit2 size={12} />
-                        </button>
-                     </div>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setPayingStudent({ id: student.id, debt: debtInfo.totalDebt, name: student.fullName });
+                          setPayAmount(String(debtInfo.totalDebt));
+                        }}
+                        className="h-9 px-4 rounded-xl bg-[#FEC204] hover:bg-[#eab308] text-[#09090b] font-bold text-xs transition-colors whitespace-nowrap"
+                      >
+                        To&apos;lash
+                      </button>
+                    </div>
                   )}
                 </div>
               </div>
-
-              {/* Debt Info */}
-              <div 
-                 onClick={() => {
-                    setHistoryModalStudent(student);
-                    setHistoryModalYear(filterYear);
-                 }}
-                 className="grid grid-cols-2 gap-3 bg-[#1a1a1a] rounded-xl p-3 border border-white/5 cursor-pointer hover:bg-white/5 transition-colors group/history relative"
-              >
-                 <div className="absolute inset-0 border border-white/0 group-hover/history:border-white/10 rounded-xl transition-colors pointer-events-none"></div>
-                 <div>
-                    <span className="text-[10px] text-white/30 uppercase tracking-wider font-bold mb-1 block">Ushbu oy</span>
-                    <p className={`text-[13px] font-black ${debtInfo.currentMonthDebt > 0 ? 'text-[#FEC204]' : 'text-green-400'}`}>
-                       {debtInfo.currentMonthDebt > 0 ? `-${debtInfo.currentMonthDebt.toLocaleString()}` : 'To\'langan'}
-                    </p>
-                 </div>
-                 <div>
-                    <span className="text-[10px] text-white/30 uppercase tracking-wider font-bold mb-1 block flex items-center justify-between">
-                      Boshqa oylar
-                    </span>
-                    <p className={`text-[13px] font-black ${debtInfo.otherMonthsDebt > 0 ? 'text-red-400' : 'text-green-400'}`}>
-                       {debtInfo.otherMonthsDebt > 0 ? `-${debtInfo.otherMonthsDebt.toLocaleString()}` : 'Yo\'q'}
-                    </p>
-                 </div>
-              </div>
-
-              {/* Actions & Total Debt */}
-              <div className="flex items-center justify-between mt-auto pt-2 border-t border-white/5">
-                 <div>
-                    <span className="text-[10px] text-white/30 font-bold uppercase tracking-wider block mb-0.5">Ushbu oy uchun</span>
-                    <p className={`text-lg font-black ${debtInfo.currentMonthDebt === 0 ? 'text-green-400' : 'text-red-500'}`}>
-                       {debtInfo.currentMonthDebt.toLocaleString()} <span className="text-[10px] font-medium opacity-50 font-sans">UZS</span>
-                    </p>
-                 </div>
-                 
-                 {!isFullyPaid && (
-                   <div className="flex gap-2">
-                     {debtInfo.totalDebt > 0 && (
-                        <button 
-                           onClick={() => handleForgiveDebt(student.id, debtInfo.totalDebt)}
-                           title="Qarzdorlikni kechish"
-                           className="w-10 h-10 rounded-xl bg-white/5 hover:bg-white/10 flex items-center justify-center border border-white/5 text-white/40 hover:text-white transition-all active:scale-95"
-                        >
-                           <X size={16} />
-                        </button>
-                     )}
-                     <button 
-                        onClick={() => { setPayingStudent({ id: student.id, debt: debtInfo.totalDebt, name: student.fullName }); setPayAmount(String(debtInfo.totalDebt)); }}
-                        className="h-10 px-4 rounded-xl bg-gradient-to-r from-[#FEC204] to-[#f97316] hover:from-[#f5b800] hover:to-[#ea580c] text-black font-bold text-xs transition-all shadow-[0_0_15px_rgba(254,194,4,0.3)] active:scale-95"
-                     >
-                        To'lash
-                     </button>
-                   </div>
-                 )}
-              </div>
-              
-              {isFullyPaid && (
-                <div className="absolute top-4 right-4 bg-green-500/10 border border-green-500/20 text-green-400 text-[10px] font-bold px-2 py-1 rounded-lg">
-                   To'liq to'langan
-                </div>
-              )}
-            </div>
-          )
-        })}
-        {students.length === 0 && <p className="text-center text-white/40 py-6 text-sm col-span-full font-medium">O'quvchilar yo'q</p>}
+            );
+          })}
+        {students.length === 0 && (
+          <p className="text-center text-white/45 py-8 text-sm col-span-full">O&apos;quvchilar yo&apos;q</p>
+        )}
       </div>
 
       {payingStudent && (
         <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
-           <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={() => setPayingStudent(null)}></div>
-           <div className="bg-[#1a1a1a] border border-white/10 p-6 rounded-2xl w-full max-w-sm relative z-10 shadow-2xl flex flex-col gap-4">
-              <div>
-                <h3 className="text-lg font-bold text-white mb-1">To'lov kiritish</h3>
-                <p className="text-white/40 text-sm">{payingStudent.name}</p>
-              </div>
-              <div>
-                <label className="text-white/40 text-xs font-bold uppercase tracking-wider mb-2 block">To'lanayotgan summa</label>
-                <input 
-                  type="number"
-                  value={payAmount}
-                  onChange={e => setPayAmount(e.target.value)}
-                  className="w-full bg-white/5 border border-white/10 rounded-xl p-3 text-white focus:outline-none focus:border-[#FEC204] transition-colors"
-                  placeholder="Summani kiriting"
-                  autoFocus
-                />
-                <p className="text-white/30 text-xs mt-2">Jami qarzdorlik: {payingStudent.debt.toLocaleString()} UZS</p>
-              </div>
-              <div className="flex gap-2 mt-2">
-                 <button 
-                   onClick={() => setPayingStudent(null)}
-                   className="flex-1 bg-white/5 hover:bg-white/10 text-white py-3 rounded-xl font-bold transition-colors"
-                 >
-                   Bekor qilish
-                 </button>
-                 <button 
-                   onClick={handleConfirmPay}
-                   className="flex-1 bg-gradient-to-r from-[#FEC204] to-[#f97316] hover:from-[#f5b800] hover:to-[#ea580c] text-black py-3 rounded-xl font-bold transition-colors"
-                 >
-                   Tasdiqlash
-                 </button>
-              </div>
-           </div>
+          <div className="absolute inset-0 bg-black/75 backdrop-blur-sm" onClick={() => setPayingStudent(null)} />
+          <div className="bg-[#141417] border border-white/10 p-6 rounded-2xl w-full max-w-sm relative z-10 shadow-2xl flex flex-col gap-4">
+            <div>
+              <h3 className="text-lg font-bold text-white mb-0.5">To&apos;lov kiritish</h3>
+              <p className="text-white/50 text-xs">{payingStudent.name}</p>
+            </div>
+            <div>
+              <label className="text-white/55 text-xs font-bold mb-1.5 block">To&apos;lanayotgan summa</label>
+              <input
+                type="number"
+                value={payAmount}
+                onChange={(e) => setPayAmount(e.target.value)}
+                className="w-full bg-black/40 border border-white/10 rounded-xl px-3.5 h-11 text-white text-sm focus:outline-none focus:border-[#FEC204]/60 tabular-nums"
+                placeholder="Summani kiriting"
+                autoFocus
+              />
+              <p className="text-white/40 text-xs mt-2 tabular-nums">
+                Jami qarzdorlik: {payingStudent.debt.toLocaleString()} UZS
+              </p>
+            </div>
+            <div className="flex gap-2.5 mt-1">
+              <button
+                type="button"
+                onClick={() => setPayingStudent(null)}
+                className="flex-1 bg-white/[0.05] hover:bg-white/[0.1] text-white/75 h-11 rounded-xl font-bold text-sm transition-colors"
+              >
+                Bekor qilish
+              </button>
+              <button
+                type="button"
+                onClick={handleConfirmPay}
+                className="flex-1 bg-[#FEC204] hover:bg-[#eab308] text-[#09090b] h-11 rounded-xl font-bold text-sm transition-colors"
+              >
+                Tasdiqlash
+              </button>
+            </div>
+          </div>
         </div>
       )}
+
       {historyModalStudent && (
         <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
-           <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={() => setHistoryModalStudent(null)}></div>
-           <div className="bg-[#1a1a1a] border border-white/10 p-6 rounded-2xl w-full max-w-3xl relative z-10 flex flex-col gap-6 shadow-2xl">
-              <div className="flex items-center justify-between">
-                 <div>
-                    <h3 className="text-white text-xl font-black">{historyModalStudent.fullName}</h3>
-                    <p className="text-white/40 text-sm mt-1">To'lovlar tarixi va qarzdorlik</p>
-                 </div>
-                 <div className="flex items-center gap-4">
-                    <select 
-                       value={historyModalYear} 
-                       onChange={(e) => setHistoryModalYear(Number(e.target.value))}
-                       className="bg-white/5 border border-white/10 text-white rounded-lg px-3 py-1.5 outline-none focus:border-[#FEC204]/50"
-                    >
-                       {years.map(y => <option key={y} value={y} className="bg-[#1a1a1a]">{y}</option>)}
-                    </select>
-                    <button onClick={() => setHistoryModalStudent(null)} className="w-8 h-8 rounded-full bg-white/5 flex items-center justify-center text-white/50 hover:bg-white/10 hover:text-white transition-colors">
-                       <X size={18} />
-                    </button>
-                 </div>
+          <div className="absolute inset-0 bg-black/75 backdrop-blur-sm" onClick={() => setHistoryModalStudent(null)} />
+          <div className="bg-[#141417] border border-white/10 p-6 rounded-2xl w-full max-w-3xl relative z-10 flex flex-col gap-5 shadow-2xl max-h-[90vh] overflow-y-auto">
+            <div className="flex items-center justify-between gap-4">
+              <div>
+                <h3 className="text-white text-lg md:text-xl font-bold">{historyModalStudent.fullName}</h3>
+                <p className="text-white/45 text-xs mt-0.5">To&apos;lovlar tarixi va qarzdorlik</p>
               </div>
-
-              <div className="grid grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3">
-                 {months.map((m, i) => {
-                    const monthNumber = i + 1;
-                    const jd = historyModalStudent.joinedDate ? new Date(historyModalStudent.joinedDate) : new Date();
-                    const joinedYear = jd.getFullYear();
-                    const joinedMonth = jd.getMonth() + 1;
-                    
-                    const currentDate = new Date();
-                    const currentYear = currentDate.getFullYear();
-                    const currentMonth = currentDate.getMonth() + 1;
-
-                    const isBeforeJoined = historyModalYear < joinedYear || (historyModalYear === joinedYear && monthNumber < joinedMonth);
-                    const isJoinedMonth = historyModalYear === joinedYear && monthNumber === joinedMonth;
-                    const isFuture = historyModalYear > currentYear || (historyModalYear === currentYear && monthNumber > currentMonth);
-                    const paymentRecord = payments.find(p => p.studentId === historyModalStudent.id && p.month === monthNumber && p.year === historyModalYear);
-
-                    let cellClass = "bg-white/5 border border-white/5 text-white/20"; // disabled
-                    let label = "";
-
-                    if (isBeforeJoined) {
-                       label = "Ro'yxatda yo'q";
-                    } else if (isFuture) {
-                       cellClass = "bg-white/[0.02] border border-dashed border-white/20 text-white/40";
-                       label = "Kutilmoqda";
-                    } else if (paymentRecord) {
-                       cellClass = "bg-green-500/10 border border-green-500/20 text-green-400";
-                       if (paymentRecord.status === 'forgiven') {
-                          label = "Kechilgan";
-                       } else {
-                          label = "To'langan";
-                       }
-                    } else {
-                       cellClass = "bg-red-500/10 border border-red-500/30 text-red-400 shadow-[0_0_10px_rgba(239,68,68,0.1)]";
-                       label = "Qarzdorlik";
-                    }
-
-                    return (
-                       <div key={m} className={`relative p-3 rounded-xl flex flex-col items-center justify-center text-center gap-1.5 transition-all ${cellClass}`}>
-                          {isJoinedMonth && (
-                             <div className="absolute -top-1.5 -right-1.5 w-3 h-3 bg-[#FEC204] rounded-full shadow-[0_0_8px_rgba(254,194,4,0.6)]" title="Kelgan oyi"></div>
-                          )}
-                          <span className="text-xs font-bold uppercase tracking-wider opacity-80">{m}</span>
-                          <span className="text-[10px] font-medium opacity-60">{label}</span>
-                          {paymentRecord?.paidAt && (
-                             <span className="text-[9px] opacity-40 mt-1">{new Date(paymentRecord.paidAt).toLocaleDateString('uz-UZ')}</span>
-                          )}
-                       </div>
-                    );
-                 })}
+              <div className="flex items-center gap-3">
+                <select
+                  value={historyModalYear}
+                  onChange={(e) => setHistoryModalYear(Number(e.target.value))}
+                  className="bg-black/40 border border-white/10 text-white rounded-xl px-3 h-9 text-xs font-bold outline-none focus:border-[#FEC204]/60 [color-scheme:dark] tabular-nums"
+                >
+                  {years.map((y) => (
+                    <option key={y} value={y} className="bg-[#141417]">
+                      {y}
+                    </option>
+                  ))}
+                </select>
+                <button
+                  type="button"
+                  onClick={() => setHistoryModalStudent(null)}
+                  className="w-8 h-8 rounded-xl bg-white/[0.05] flex items-center justify-center text-white/55 hover:bg-white/10 hover:text-white transition-colors"
+                >
+                  <X size={16} />
+                </button>
               </div>
-              
-              <div className="flex items-center gap-6 pt-4 border-t border-white/5">
-                 <div className="flex items-center gap-2">
-                    <div className="w-3 h-3 rounded-full bg-[#FEC204] shadow-[0_0_8px_rgba(254,194,4,0.6)]"></div>
-                    <span className="text-xs text-white/50">Kelgan oyi</span>
-                 </div>
-                 <div className="flex items-center gap-2">
-                    <div className="w-3 h-3 rounded-full bg-red-500/50 border border-red-500/50"></div>
-                    <span className="text-xs text-white/50">Qarzdorlik</span>
-                 </div>
-                 <div className="flex items-center gap-2">
-                    <div className="w-3 h-3 rounded-full bg-green-500/50 border border-green-500/50"></div>
-                    <span className="text-xs text-white/50">To'langan</span>
-                 </div>
+            </div>
+
+            <div className="grid grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-2.5 tabular-nums">
+              {months.map((m, i) => {
+                const monthNumber = i + 1;
+                const jd = historyModalStudent.joinedDate ? new Date(historyModalStudent.joinedDate) : new Date();
+                const joinedYear = jd.getFullYear();
+                const joinedMonth = jd.getMonth() + 1;
+
+                const currentDate = new Date();
+                const currentYear = currentDate.getFullYear();
+                const currentMonth = currentDate.getMonth() + 1;
+
+                const isBeforeJoined =
+                  historyModalYear < joinedYear || (historyModalYear === joinedYear && monthNumber < joinedMonth);
+                const isJoinedMonth = historyModalYear === joinedYear && monthNumber === joinedMonth;
+                const isFuture =
+                  historyModalYear > currentYear || (historyModalYear === currentYear && monthNumber > currentMonth);
+                const paymentRecord = payments.find(
+                  (p) => p.studentId === historyModalStudent.id && p.month === monthNumber && p.year === historyModalYear
+                );
+
+                let cellClass = 'bg-black/30 border border-white/[0.05] text-white/25';
+                let label = '';
+
+                if (isBeforeJoined) {
+                  label = "Ro'yxatda yo'q";
+                } else if (isFuture) {
+                  cellClass = 'bg-white/[0.02] border border-dashed border-white/15 text-white/45';
+                  label = 'Kutilmoqda';
+                } else if (paymentRecord) {
+                  cellClass = 'bg-emerald-500/10 border border-emerald-500/25 text-emerald-400';
+                  label = paymentRecord.status === 'forgiven' ? 'Kechilgan' : "To'langan";
+                } else {
+                  cellClass = 'bg-rose-500/10 border border-rose-500/25 text-rose-400';
+                  label = 'Qarzdorlik';
+                }
+
+                return (
+                  <div
+                    key={m}
+                    className={`relative p-3 rounded-xl flex flex-col items-center justify-center text-center gap-1 ${cellClass}`}
+                  >
+                    {isJoinedMonth && (
+                      <div
+                        className="absolute -top-1 -right-1 w-2.5 h-2.5 bg-[#FEC204] rounded-full"
+                        title="Kelgan oyi"
+                      />
+                    )}
+                    <span className="text-xs font-bold uppercase tracking-wider">{m}</span>
+                    <span className="text-[10px] font-semibold opacity-80">{label}</span>
+                    {paymentRecord?.paidAt && (
+                      <span className="text-[9px] opacity-55 mt-0.5">
+                        {new Date(paymentRecord.paidAt).toLocaleDateString('uz-UZ')}
+                      </span>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+
+            <div className="flex flex-wrap items-center gap-5 pt-3 border-t border-white/[0.06] text-xs text-white/55">
+              <div className="flex items-center gap-2">
+                <div className="w-2.5 h-2.5 rounded-full bg-[#FEC204]" />
+                <span>Kelgan oyi</span>
               </div>
-           </div>
+              <div className="flex items-center gap-2">
+                <div className="w-2.5 h-2.5 rounded-full bg-rose-500/60" />
+                <span>Qarzdorlik</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <div className="w-2.5 h-2.5 rounded-full bg-emerald-500/60" />
+                <span>To&apos;langan</span>
+              </div>
+            </div>
+          </div>
         </div>
       )}
     </div>

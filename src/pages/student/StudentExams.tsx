@@ -4,7 +4,7 @@ import { collection, onSnapshot, query, getDocs, where } from '../../lib/firebas
 import { db } from '../../lib/firebase';
 import { useAuth } from '../../contexts/AuthContext';
 import { Exam, Group } from '../../types';
-import { Calendar, Clock, MapPin } from 'lucide-react';
+import { Calendar, Clock, RefreshCw, Play, ClipboardList } from 'lucide-react';
 import { motion } from 'motion/react';
 import StudentTestTake from './StudentTestTake';
 
@@ -17,8 +17,7 @@ export default function StudentExams() {
 
   useEffect(() => {
     if (!user) return;
-    
-    // Load all groups to show names
+
     const getGroups = async () => {
       const snap = await getDocs(query(collection(db, 'groups')));
       setGroups(snap.docs.map(d => ({ id: d.id, ...d.data() } as Group)));
@@ -27,10 +26,8 @@ export default function StudentExams() {
 
     const unsubExams = onSnapshot(query(collection(db, 'exams')), snap => {
       const allExams = snap.docs.map(d => ({ id: d.id, ...d.data() } as Exam));
-      
       const userGroups = user?.groups?.length ? user.groups : (user?.groupId ? [user.groupId] : []);
-      
-      // Filter exams: either no group (all) or matches one of student's groups
+
       const myExams = allExams.filter(e => {
         if (e.examType === 'sat' || e.examType === 'certificate') return false;
         const hasGroup = (e.groupIds && e.groupIds.length > 0) || e.groupId;
@@ -40,14 +37,13 @@ export default function StudentExams() {
         }
         return e.groupId && userGroups.includes(e.groupId);
       });
-      
-      // Eng oxirgi joylangan testlar yuqorida turishi uchun (descending)
-      myExams.sort((a,b) => {
+
+      myExams.sort((a, b) => {
         const timeA = a.createdAt ? new Date(a.createdAt).getTime() : new Date(a.date).getTime();
         const timeB = b.createdAt ? new Date(b.createdAt).getTime() : new Date(b.date).getTime();
         return timeB - timeA;
       });
-      
+
       setExams(myExams);
     });
 
@@ -71,8 +67,6 @@ export default function StudentExams() {
     return 'Barcha guruhlar uchun';
   };
 
-  const now = new Date();
-  // Separate by explicit status instead of passing date
   const upcomingExams = exams.filter(e => e.status !== 'ended');
   const pastExams = exams.filter(e => e.status === 'ended').reverse();
 
@@ -81,65 +75,70 @@ export default function StudentExams() {
     const maxAttempts = exam.maxAttempts || 1;
     const isAllowedRetake = exam.allowedRetakes?.includes(user?.id || "");
     const canAttempt = attemptsCount < maxAttempts || isAllowedRetake;
-    
+
     const isOnlineTest = exam.isOnline || (exam.testSources && exam.testSources.length > 0) || exam.testId;
-    const showRedDot = !isPast && isOnlineTest && attemptsCount === 0;
+    const showNewTag = !isPast && isOnlineTest && attemptsCount === 0;
+    const disabled = !canAttempt || (exam.status === 'ended' && !isAllowedRetake);
 
     return (
-      <motion.div 
-        initial={{ opacity: 0, y: 10 }}
+      <motion.div
+        initial={{ opacity: 0, y: 8 }}
         animate={{ opacity: 1, y: 0 }}
-        key={exam.id} 
-        className={`glass-panel p-5 relative ${isPast ? 'opacity-60' : ''}`}
+        key={exam.id}
+        className={`bg-[#141417] border border-white/[0.08] rounded-2xl p-5 flex flex-col transition-colors ${isPast ? 'opacity-65' : 'hover:border-white/15'}`}
       >
-        {showRedDot && (
-          <div className="absolute -top-2 -right-2 bg-red-500 text-white text-[10px] font-bold px-2 py-0.5 rounded-full border-2 border-[#1a1a1a] shadow-[0_0_10px_rgba(239,68,68,0.5)] animate-pulse">
-            Yangi
+        <div className="flex items-start justify-between gap-3 mb-3">
+          <div className="min-w-0">
+            <h3 className="text-base font-bold text-white leading-snug mb-1">{exam.title}</h3>
+            <div className="flex items-center gap-1.5 text-xs font-medium flex-wrap">
+              <span className="text-[#FEC204] font-semibold">
+                {exam.testId
+                  ? (exam.subject === 'Mavzulashtirilgan' ? 'Mavzulashtirilgan test' : exam.subject)
+                  : 'Imtihon'}
+              </span>
+              {!exam.testId && exam.subject && (
+                <>
+                  <span className="text-white/25">·</span>
+                  <span className="text-[#FEC204] font-semibold">{exam.subject}</span>
+                </>
+              )}
+              <span className="text-white/25">·</span>
+              <span className="text-white/55">{getGroupsName(exam)}</span>
+            </div>
           </div>
-        )}
-        <div className="mb-3 pr-4">
-          <h3 className="text-[16px] font-bold text-white mb-1">{exam.title}</h3>
-          <div className="flex gap-2 text-[11px] font-bold flex-wrap">
-            <span className="text-[#FEC204]">
-              {exam.testId 
-                ? (exam.subject === 'Mavzulashtirilgan' ? 'Mavzulashtirilgan test' : exam.subject)
-                : 'Imtihon'}
+          {showNewTag && (
+            <span className="px-2.5 py-0.5 rounded-lg bg-[#FEC204]/15 border border-[#FEC204]/25 text-[#FEC204] text-[11px] font-semibold shrink-0">
+              Yangi
             </span>
-            {!exam.testId && exam.subject && (
-              <>
-                <span className="text-white/40">•</span>
-                <span className="text-[#FEC204]">{exam.subject}</span>
-              </>
-            )}
-            <span className="text-white/40">•</span>
-            <span className="text-white/60">{getGroupsName(exam)}</span>
-          </div>
+          )}
         </div>
-        
-        <div className="space-y-2 mb-4">
-          <div className="flex items-center gap-2 text-sm text-white/70">
-            <Calendar size={14} className="text-white/40" />
+
+        <div className="space-y-2 mb-4 text-sm text-white/65 tabular-nums">
+          <div className="flex items-center gap-2">
+            <Calendar size={14} className="text-white/40 shrink-0" />
             <span>{new Date(exam.date).toLocaleDateString('uz-UZ')}</span>
           </div>
-          <div className="flex items-center gap-2 text-sm text-white/70">
-            <Clock size={14} className="text-white/40" />
-            <span>{exam.startTime} (Davomiyligi: {exam.duration} daqiqa)</span>
+          <div className="flex items-center gap-2">
+            <Clock size={14} className="text-white/40 shrink-0" />
+            <span>{exam.startTime} · Davomiyligi: {exam.duration} daqiqa</span>
           </div>
-          
+
           {isOnlineTest && (
-            <div className="flex items-center gap-2 text-sm text-white/70">
-              <span className="text-white/40 w-[14px] flex justify-center text-[10px]">🔄</span>
+            <div className="flex items-center gap-2">
+              <RefreshCw size={14} className="text-white/40 shrink-0" />
               <span>Urinishlar: {attemptsCount} / {maxAttempts}</span>
             </div>
           )}
         </div>
-        
+
         {exam.description && (
-          <p className="text-[12px] text-white/50 bg-white/5 p-3 rounded-lg mb-4">{exam.description}</p>
+          <p className="text-xs text-white/55 bg-black/30 border border-white/[0.06] p-3 rounded-xl mb-4 leading-relaxed">
+            {exam.description}
+          </p>
         )}
-        
+
         {isOnlineTest && (
-          <button 
+          <button
             onClick={() => {
               if (exam.status === 'ended' && !isAllowedRetake) {
                 toast.error("Ushbu imtihon admin tomonidan yakunlangan.");
@@ -149,15 +148,26 @@ export default function StudentExams() {
                 toast.error(`Siz ushbu testni ${maxAttempts} marta ishlagansiz. Boshqa urinish qolmadi.`);
               }
             }}
-            className={`w-full mt-2 py-3 rounded-[12px] font-bold flex items-center justify-center gap-2 transition-colors border ${(!canAttempt || (exam.status === 'ended' && !isAllowedRetake)) ? 'bg-white/5 text-white/30 border-white/5 cursor-not-allowed opacity-60' : attemptsCount > 0 ? 'bg-white/5 text-white/50 border-white/10 hover:bg-white/10' : 'bg-[rgba(254,194,4,0.15)] text-[#FEC204] border-[#FEC204]/20 hover:bg-[rgba(254,194,4,0.25)]'}`}
+            className={`w-full mt-auto h-11 rounded-xl font-semibold text-sm flex items-center justify-center gap-2 transition-colors border ${
+              disabled
+                ? 'bg-white/[0.03] text-white/35 border-white/[0.06] cursor-not-allowed'
+                : attemptsCount > 0
+                  ? 'bg-white/[0.04] text-white border-white/10 hover:bg-white/[0.08]'
+                  : 'bg-[#FEC204] hover:bg-[#eab308] text-[#09090b] border-transparent'
+            }`}
           >
-            <MapPin size={16} className="hidden" /> {/* just to align imports */}
             {(exam.status === 'ended' && !isAllowedRetake) ? (
-              <>Yakunlangan</>
+              'Yakunlangan'
             ) : attemptsCount > 0 ? (
-              canAttempt ? <>Qayta ishlash</> : <>Urinishlar tugagan</>
+              canAttempt ? (
+                <>
+                  <RefreshCw size={15} /> Qayta ishlash
+                </>
+              ) : 'Urinishlar tugagan'
             ) : (
-              <><span className="text-[18px] mb-1 leading-none">▶</span> Testni boshlash</>
+              <>
+                <Play size={15} fill="currentColor" /> Testni boshlash
+              </>
             )}
           </button>
         )}
@@ -170,14 +180,14 @@ export default function StudentExams() {
       {takingExam && (
         <StudentTestTake exam={takingExam} onClose={() => setTakingExam(null)} />
       )}
-      <div>
-        <h1 className="text-[20px] font-black text-white tracking-[-0.5px]">Imtihonlar</h1>
-        <p className="text-[12px] text-white/40 font-medium">Sizning kelgusi imtihon va olimpiadalaringiz</p>
+      <div className="space-y-1">
+        <h1 className="text-2xl font-bold text-white tracking-tight">Imtihonlar</h1>
+        <p className="text-xs text-white/45 font-medium">Sizning kelgusi imtihon va olimpiadalaringiz</p>
       </div>
 
       {upcomingExams.length > 0 && (
-        <div className="space-y-4">
-          <h2 className="text-[13px] font-bold text-white/60 uppercase tracking-wider">Faol Imtihonlar</h2>
+        <div className="space-y-3.5">
+          <h2 className="text-xs font-semibold text-white/50 uppercase tracking-wider">Faol Imtihonlar</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {upcomingExams.map(exam => renderExamCard(exam, false))}
           </div>
@@ -185,8 +195,8 @@ export default function StudentExams() {
       )}
 
       {pastExams.length > 0 && (
-        <div className="space-y-4 mt-8">
-          <h2 className="text-[13px] font-bold text-white/60 uppercase tracking-wider">O'tgan Imtihonlar</h2>
+        <div className="space-y-3.5 pt-2">
+          <h2 className="text-xs font-semibold text-white/50 uppercase tracking-wider">O'tgan Imtihonlar</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {pastExams.map(exam => renderExamCard(exam, true))}
           </div>
@@ -194,12 +204,12 @@ export default function StudentExams() {
       )}
 
       {exams.length === 0 && (
-        <div className="glass-panel p-6 flex flex-col items-center justify-center opacity-70 border-dashed border-2 px-12 py-16">
-          <div className="w-16 h-16 rounded-full bg-white/5 flex items-center justify-center mb-4">
-            <span className="text-[24px]">📝</span>
+        <div className="bg-[#141417] border border-dashed border-white/10 rounded-2xl px-6 py-16 flex flex-col items-center justify-center">
+          <div className="w-14 h-14 rounded-2xl bg-white/[0.04] border border-white/[0.08] flex items-center justify-center mb-4">
+            <ClipboardList size={24} className="text-white/35" />
           </div>
-          <h3 className="text-[18px] font-bold text-white mb-2">Hali imtihonlar yo'q</h3>
-          <p className="text-[13px] text-white/40 text-center max-w-sm font-medium">Sizning guruhlaringiz uchun hali imtihonlar belgilanmagan.</p>
+          <h3 className="text-base font-bold text-white mb-1.5">Hali imtihonlar yo'q</h3>
+          <p className="text-xs text-white/45 text-center max-w-sm">Sizning guruhlaringiz uchun hali imtihonlar belgilanmagan.</p>
         </div>
       )}
     </div>

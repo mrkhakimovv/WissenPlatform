@@ -5,12 +5,10 @@ import InstallPrompt from './InstallPrompt';
 
 export function RootLayout() {
   return (
-    <div className="flex h-[100dvh] w-full bg-[color:var(--color-wissen-dark)] overflow-hidden">
-      
-      {/* Background blobs */}
-      <div className="blob blob-gold"></div>
-      <div className="blob blob-purple"></div>
-      <div className="blob blob-blue"></div>
+    <div className="flex h-[100dvh] w-full bg-[#09090b] overflow-hidden relative">
+      {/* Subtle obsidian-gold ambient lighting */}
+      <div className="blob blob-gold" aria-hidden="true" />
+      <div className="blob blob-purple" aria-hidden="true" />
 
       {/* Main app container */}
       <div className="app-container w-full h-[100dvh] relative flex flex-col z-10 overflow-hidden bg-transparent">
@@ -18,17 +16,18 @@ export function RootLayout() {
       </div>
 
       <InstallPrompt />
-      <Toaster 
+      <Toaster
         position="top-right"
         toastOptions={{
           style: {
-            background: 'var(--color-wissen-dark)',
-            color: '#fff',
+            background: '#141417',
+            color: '#fafafa',
             border: '1px solid rgba(255, 255, 255, 0.1)',
-            borderRadius: '1rem',
+            borderRadius: '0.875rem',
             fontSize: '13px',
-            fontWeight: '600'
-          }
+            fontWeight: '600',
+            boxShadow: '0 12px 32px -8px rgba(0, 0, 0, 0.6)',
+          },
         }}
       />
     </div>

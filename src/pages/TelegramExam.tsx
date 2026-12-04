@@ -89,28 +89,35 @@ export default function TelegramExam() {
   }, [examId]);
 
   if (loading || authLoading || !user) {
-    return <div className="h-screen w-full flex items-center justify-center bg-[#0a0a0a] text-white">Yuklanmoqda...</div>;
+    return (
+      <div className="h-screen w-full flex flex-col items-center justify-center gap-3 bg-[#09090b] text-white/70 text-sm">
+        <div className="w-8 h-8 border-2 border-[#FEC204] border-t-transparent rounded-full animate-spin" />
+        <span>Yuklanmoqda...</span>
+      </div>
+    );
   }
 
   if (error || !exam) {
     return (
-      <div className="h-screen w-full flex flex-col items-center justify-center bg-[#0a0a0a] text-white p-4 text-center">
-        <div className="text-red-400 mb-4">{error}</div>
-        <button 
-          onClick={() => {
-            const tg = (window as any).Telegram?.WebApp;
-            if (tg) tg.close();
-          }}
-          className="px-6 py-2 bg-white/10 hover:bg-white/20 rounded-lg font-bold"
-        >
-          Yopish
-        </button>
+      <div className="h-screen w-full flex flex-col items-center justify-center bg-[#09090b] text-white p-4 text-center">
+        <div className="bg-[#141417] border border-white/[0.08] rounded-2xl p-6 max-w-sm w-full space-y-4">
+          <div className="text-red-400 text-sm font-medium">{error}</div>
+          <button
+            onClick={() => {
+              const tg = (window as any).Telegram?.WebApp;
+              if (tg) tg.close();
+            }}
+            className="w-full h-10 bg-white/[0.06] border border-white/[0.08] hover:bg-white/10 rounded-xl font-semibold text-sm transition-colors"
+          >
+            Yopish
+          </button>
+        </div>
       </div>
     );
   }
 
   return (
-    <div className="h-screen w-full bg-[#0a0a0a] overflow-hidden">
+    <div className="h-screen w-full bg-[#09090b] overflow-hidden">
       <StudentCertificateTake 
         exam={exam} 
         onClose={() => {

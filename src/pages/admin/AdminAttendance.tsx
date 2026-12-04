@@ -126,151 +126,189 @@ export default function AdminAttendance() {
   const darslarSoni = validDates.length;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 pb-8">
       {!selectedGroupId ? (
         <>
-            <div className="flex justify-between items-end mb-4">
-              <h2 className="text-[20px] font-black text-white tracking-[-0.5px]">Davomat</h2>
-              <input 
-                type="month" 
-                value={selectedMonth}
-                onChange={e => setSelectedMonth(e.target.value)}
-                className="bg-white/5 text-[color:var(--theme-text-primary)] text-xs font-medium border border-[color:var(--glass-border)] px-2 py-1.5 rounded-lg shrink-0 outline-none focus:border-[#FEC204]/50"
-              />
+          <div className="flex items-center justify-between gap-4">
+            <div>
+              <h2 className="text-xl md:text-2xl font-extrabold text-white tracking-tight">Davomat</h2>
+              <p className="text-xs font-semibold text-white/45 mt-0.5">
+                Guruhni tanlab oylik davomatni belgilang
+              </p>
             </div>
-            
-            <div className="space-y-3">
-              {groups.filter(g => user?.role !== 'teacher' || g.teacherName === user?.fullName).map(group => {
-                const groupStudentCount = students.filter(s => s.groups?.includes(group.id) || s.groupId === group.id).length;
+            <input
+              type="month"
+              value={selectedMonth}
+              onChange={(e) => setSelectedMonth(e.target.value)}
+              className="bg-[#141417] text-white text-xs font-semibold border border-white/10 px-3 h-10 rounded-xl shrink-0 outline-none focus:border-[#FEC204]/60 [color-scheme:dark] tabular-nums"
+            />
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+            {groups
+              .filter((g) => user?.role !== 'teacher' || g.teacherName === user?.fullName)
+              .map((group) => {
+                const groupStudentCount = students.filter(
+                  (s) => s.groups?.includes(group.id) || s.groupId === group.id
+                ).length;
                 return (
-                  <motion.div 
+                  <motion.div
                     key={group.id}
-                    initial={{ opacity: 0, y: 10 }}
+                    initial={{ opacity: 0, y: 8 }}
                     animate={{ opacity: 1, y: 0 }}
                     onClick={() => setSelectedGroupId(group.id)}
-                    className="glass-panel-list p-4 flex items-center justify-between cursor-pointer hover:bg-white/5 transition-colors"
+                    className="bg-[#141417] border border-white/[0.08] hover:border-[#FEC204]/40 rounded-2xl p-4 md:p-5 flex items-center justify-between cursor-pointer transition-colors"
                   >
-                    <div>
-                      <h3 className="text-[color:var(--theme-text-primary)] font-bold mb-1">{group.name}</h3>
-                      <p className="text-[color:var(--theme-text-primary)]/40 text-xs">{group.subject} • {group.teacherName}</p>
+                    <div className="min-w-0">
+                      <h3 className="text-white font-bold text-base mb-1 truncate">{group.name}</h3>
+                      <p className="text-white/50 text-xs truncate">
+                        {group.subject} · {group.teacherName || "O'qituvchisiz"}
+                      </p>
                     </div>
-                    <div className="flex items-center gap-2 text-[color:var(--theme-text-primary)]/50 bg-white/5 px-3 py-1.5 rounded-full border border-white/5 text-xs font-medium">
-                      <Users size={14} /> {groupStudentCount} 
+                    <div className="flex items-center gap-1.5 text-white/75 bg-black/40 px-3 py-1.5 rounded-xl border border-white/[0.08] text-xs font-bold tabular-nums shrink-0">
+                      <Users size={14} className="text-[#FEC204]" />
+                      <span>{groupStudentCount}</span>
                     </div>
                   </motion.div>
-                )
+                );
               })}
-              {groups.length === 0 && <p className="text-center text-[color:var(--theme-text-primary)]/40 py-6 text-sm">Guruhlar yo'q</p>}
-            </div>
+            {groups.length === 0 && (
+              <div className="col-span-full bg-[#141417] border border-dashed border-white/15 rounded-2xl py-10 text-center text-white/45 text-sm">
+                Guruhlar yo&apos;q
+              </div>
+            )}
+          </div>
         </>
       ) : (
-        <div className="space-y-6">
-           <div className="flex items-start justify-between">
-              <div className="flex items-center gap-4">
-                 <button onClick={() => setSelectedGroupId(null)} className="w-10 h-10 flex items-center justify-center bg-white/5 hover:bg-white/10 rounded-full transition-colors text-[color:var(--theme-text-primary)]">
-                    <ChevronLeft size={20} />
-                 </button>
-                 <div>
-                    <h2 className="text-[20px] font-black text-white flex items-center gap-3">
-                        {selectedGroupId === 'unassigned' ? "Guruhsiz o'quvchilar" : selectedGroup?.name} 
-                        {selectedGroup?.startTime && <span className="text-white/40 text-[16px] font-medium">{selectedGroup.startTime}{selectedGroup.endTime ? ` - ${selectedGroup.endTime}` : ''}</span>}
-                    </h2>
-                    <p className="text-[12px] font-bold text-white/40 mt-1">{darslarSoni} ta dars • {groupStudents.length} ta o'quvchi</p>
-                 </div>
+        <div className="space-y-5">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-[#141417] border border-white/[0.08] rounded-2xl p-4">
+            <div className="flex items-center gap-3.5">
+              <button
+                type="button"
+                onClick={() => setSelectedGroupId(null)}
+                aria-label="Orqaga"
+                className="w-10 h-10 flex items-center justify-center bg-black/40 border border-white/10 hover:border-[#FEC204]/40 rounded-xl transition-colors text-white shrink-0"
+              >
+                <ChevronLeft size={18} />
+              </button>
+              <div className="min-w-0">
+                <h2 className="text-lg md:text-xl font-bold text-white flex items-center gap-2.5 flex-wrap">
+                  <span>{selectedGroupId === 'unassigned' ? "Guruhsiz o'quvchilar" : selectedGroup?.name}</span>
+                  {selectedGroup?.startTime && (
+                    <span className="text-white/45 text-xs font-semibold tabular-nums">
+                      {selectedGroup.startTime}
+                      {selectedGroup.endTime ? ` - ${selectedGroup.endTime}` : ''}
+                    </span>
+                  )}
+                </h2>
+                <p className="text-xs font-medium text-white/45 mt-0.5 tabular-nums">
+                  {darslarSoni} ta dars · {groupStudents.length} ta o&apos;quvchi
+                </p>
               </div>
-              <div className="flex items-center gap-6 text-right">
-                 <div>
-                     <p className="text-green-400 text-[18px] font-black leading-none">{davomatPercent}%</p>
-                     <p className="text-[10px] text-white/40 font-bold uppercase tracking-widest mt-1">Davomat</p>
-                 </div>
-                 <div>
-                     <p className="text-red-500 text-[18px] font-black leading-none">{qarzdorlarCount}</p>
-                     <p className="text-[10px] text-white/40 font-bold uppercase tracking-widest mt-1">Qarzdor</p>
-                 </div>
-              </div>
-           </div>
+            </div>
 
-           {validDates.length === 0 ? (
-             <div className="glass-panel p-8 text-center">
-                 <p className="text-white/40 text-sm font-medium">Ushbu guruh uchun dars jadvali (kunlari) belgilanmagan.</p>
-             </div>
-           ) : (
-             <div className="glass-panel overflow-hidden rounded-xl border border-white/5 bg-[#1a1a1a]">
-               <div className="w-full overflow-x-auto">
-                   <table className="w-full text-left border-collapse whitespace-nowrap">
-                       <thead>
-                           <tr className="bg-[#2a2a2a] border-b border-white/5">
-                               <th className="sticky left-0 z-20 bg-[#2a2a2a] p-4 text-[11px] font-bold text-white/50 uppercase tracking-widest min-w-[250px] border-r border-white/5 shadow-[4px_0_12px_rgba(0,0,0,0.1)]">
-                                   ISM FAMILIYA
-                               </th>
-                               {validDates.map(d => (
-                                   <th key={d} className="p-4 text-center text-[12px] font-bold text-white w-[50px] min-w-[50px]">
-                                       {d}
-                                   </th>
-                               ))}
-                           </tr>
-                       </thead>
-                       <tbody className="bg-[#1e1e1e]">
-                           {groupStudents.map(student => {
-                               const debt = getStudentDebt(student.id);
-                               return (
-                                   <tr key={student.id} className="border-b border-white/5 last:border-0 hover:bg-[#252525] transition-colors group">
-                                       <td className="sticky left-0 z-10 bg-[#1e1e1e] group-hover:bg-[#252525] transition-colors p-4 border-r border-white/5 shadow-[4px_0_12px_rgba(0,0,0,0.1)]">
-                                           <div className="flex justify-between items-center pr-2">
-                                              <div>
-                                                  <h4 className="text-[14px] font-bold text-white mb-0.5">{student.fullName}</h4>
-                                                  {debt > 0 ? (
-                                                      <p className="text-[11px] font-medium text-[#f87171]">{debt.toLocaleString()} so'm qarz</p>
-                                                  ) : (
-                                                      <p className="text-[11px] font-medium text-[#4ade80]">To'langan</p>
-                                                  )}
-                                              </div>
-                                              <button 
-                                                onClick={(e) => handleArchive(e, student.id, student.fullName)}
-                                                className="w-6 h-6 rounded flex items-center justify-center text-white/20 hover:bg-orange-500/20 hover:text-orange-400 transition-colors"
-                                                title="Arxivlash"
-                                              >
-                                                 <Archive size={14} />
-                                              </button>
-                                           </div>
-                                       </td>
-                                       {validDates.map(d => {
-                                           const status = getStatus(student.id, d);
-                                           let cellStyle = "bg-white/5 text-transparent border border-white/5";
-                                           let label = "";
-                                           if (status === 'present') {
-                                               cellStyle = "bg-[#065f46]/40 text-[#4ade80] border-[#065f46]/60";
-                                               label = "+";
-                                           } else if (status === 'absent') {
-                                               cellStyle = "bg-[#7f1d1d]/40 text-[#f87171] border-[#7f1d1d]/60";
-                                               label = "-";
-                                           }
-                                           return (
-                                               <td key={d} className="p-2 text-center">
-                                                   <button 
-                                                       onClick={() => toggleAttendance(student.id, d)}
-                                                       className={`w-[34px] h-[28px] rounded-[6px] mx-auto flex items-center justify-center text-[15px] font-black transition-all hover:scale-[1.05] ${cellStyle}`}
-                                                   >
-                                                       {label}
-                                                   </button>
-                                               </td>
-                                           );
-                                       })}
-                                   </tr>
-                               );
-                           })}
-                           {groupStudents.length === 0 && (
-                               <tr>
-                                   <td colSpan={validDates.length + 1} className="p-8 text-center text-white/40 text-sm font-medium">
-                                       O'quvchilar yo'q
-                                   </td>
-                               </tr>
-                           )}
-                       </tbody>
-                   </table>
-               </div>
-           </div>
-           )}
+            <div className="flex items-center gap-6 sm:text-right pl-14 sm:pl-0 tabular-nums">
+              <div>
+                <p className="text-emerald-400 text-lg font-extrabold leading-none">{davomatPercent}%</p>
+                <p className="text-[10px] text-white/45 font-bold uppercase tracking-wider mt-1">Davomat</p>
+              </div>
+              <div>
+                <p className="text-rose-400 text-lg font-extrabold leading-none">{qarzdorlarCount}</p>
+                <p className="text-[10px] text-white/45 font-bold uppercase tracking-wider mt-1">Qarzdor</p>
+              </div>
+            </div>
+          </div>
+
+          {validDates.length === 0 ? (
+            <div className="bg-[#141417] border border-white/[0.08] rounded-2xl p-10 text-center">
+              <p className="text-white/50 text-sm font-medium">
+                Ushbu guruh uchun dars jadvali (kunlari) belgilanmagan.
+              </p>
+            </div>
+          ) : (
+            <div className="overflow-hidden rounded-2xl border border-white/[0.08] bg-[#141417]">
+              <div className="w-full overflow-x-auto custom-scrollbar">
+                <table className="w-full text-left border-collapse whitespace-nowrap tabular-nums">
+                  <thead>
+                    <tr className="bg-[#111114] border-b border-white/[0.08]">
+                      <th className="sticky left-0 z-20 bg-[#111114] p-4 text-[11px] font-bold text-white/50 uppercase tracking-wider min-w-[230px] border-r border-white/[0.08]">
+                        O&apos;quvchi
+                      </th>
+                      {validDates.map((d) => (
+                        <th key={d} className="p-3 text-center text-xs font-bold text-white/80 w-[50px] min-w-[50px]">
+                          {d}
+                        </th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-white/[0.06]">
+                    {groupStudents.map((student) => {
+                      const debt = getStudentDebt(student.id);
+                      return (
+                        <tr key={student.id} className="hover:bg-white/[0.02] transition-colors group">
+                          <td className="sticky left-0 z-10 bg-[#141417] group-hover:bg-[#18181c] transition-colors px-4 py-3 border-r border-white/[0.08]">
+                            <div className="flex justify-between items-center gap-2">
+                              <div className="min-w-0">
+                                <h4 className="text-sm font-bold text-white truncate">{student.fullName}</h4>
+                                {debt > 0 ? (
+                                  <p className="text-[11px] font-semibold text-rose-400">
+                                    {debt.toLocaleString()} so&apos;m qarz
+                                  </p>
+                                ) : (
+                                  <p className="text-[11px] font-semibold text-emerald-400">To&apos;langan</p>
+                                )}
+                              </div>
+                              <button
+                                type="button"
+                                onClick={(e) => handleArchive(e, student.id, student.fullName)}
+                                className="w-7 h-7 rounded-lg flex items-center justify-center text-white/25 hover:bg-amber-500/15 hover:text-amber-400 transition-colors shrink-0"
+                                title="Arxivlash"
+                              >
+                                <Archive size={13} />
+                              </button>
+                            </div>
+                          </td>
+                          {validDates.map((d) => {
+                            const status = getStatus(student.id, d);
+                            let cellStyle = 'bg-black/35 text-transparent border border-white/[0.08]';
+                            let label = '';
+                            if (status === 'present') {
+                              cellStyle = 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/40';
+                              label = '+';
+                            } else if (status === 'absent') {
+                              cellStyle = 'bg-rose-500/20 text-rose-400 border border-rose-500/40';
+                              label = '-';
+                            }
+                            return (
+                              <td key={d} className="p-2 text-center">
+                                <button
+                                  type="button"
+                                  onClick={() => toggleAttendance(student.id, d)}
+                                  className={`w-9 h-7 rounded-lg mx-auto flex items-center justify-center text-sm font-extrabold transition-transform active:scale-95 ${cellStyle}`}
+                                >
+                                  {label}
+                                </button>
+                              </td>
+                            );
+                          })}
+                        </tr>
+                      );
+                    })}
+                    {groupStudents.length === 0 && (
+                      <tr>
+                        <td
+                          colSpan={validDates.length + 1}
+                          className="p-8 text-center text-white/45 text-sm font-medium"
+                        >
+                          O&apos;quvchilar yo&apos;q
+                        </td>
+                      </tr>
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          )}
         </div>
       )}
     </div>

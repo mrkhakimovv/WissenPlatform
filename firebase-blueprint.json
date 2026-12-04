@@ -63,6 +63,50 @@
           ]
         },
         "description": "Store subjects"
+      },
+      {
+        "name": "bot_settings",
+        "document": {
+          "fields": [
+            { "name": "isPaused", "type": "boolean" },
+            { "name": "botUsername", "type": "string" },
+            { "name": "domain", "type": "string" },
+            { "name": "welcomeMessage", "type": "string" },
+            { "name": "maintenanceMessage", "type": "string" },
+            { "name": "allowBotLogin", "type": "boolean" },
+            { "name": "allowSpecialTests", "type": "boolean" },
+            { "name": "allowExamAccess", "type": "boolean" },
+            { "name": "autoSendSpecialResults", "type": "boolean" },
+            { "name": "autoSendExamResults", "type": "boolean" },
+            { "name": "notifyOnPaymentDeadline", "type": "boolean" }
+          ]
+        },
+        "description": "Telegram bot configuration and process switches"
+      },
+      {
+        "name": "bot_broadcasts",
+        "document": {
+          "fields": [
+            { "name": "message", "type": "string" },
+            { "name": "target", "type": "string" },
+            { "name": "sent", "type": "number" },
+            { "name": "failed", "type": "number" },
+            { "name": "createdAt", "type": "string" }
+          ]
+        },
+        "description": "Telegram bot broadcast messages history"
+      },
+      {
+        "name": "bot_logs",
+        "document": {
+          "fields": [
+            { "name": "type", "type": "string" },
+            { "name": "title", "type": "string" },
+            { "name": "detail", "type": "string" },
+            { "name": "createdAt", "type": "string" }
+          ]
+        },
+        "description": "Telegram bot activity logs"
       }
     ]
   }

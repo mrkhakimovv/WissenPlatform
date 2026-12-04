@@ -27,6 +27,8 @@ export default function AdminCertificateBuilder({ initialData, onClose, onSave }
   const [isSaving, setIsSaving] = useState(false);
   const [isFastAnswerModeOpen, setIsFastAnswerModeOpen] = useState(false);
   const [isLinkCopied, setIsLinkCopied] = useState(false);
+  const [isImageModalOpen, setIsImageModalOpen] = useState(false);
+  const [imageUrlInput, setImageUrlInput] = useState('');
 
   const handleCopySpecialLink = () => {
     if (!testData.id) return;
@@ -134,35 +136,35 @@ export default function AdminCertificateBuilder({ initialData, onClose, onSave }
   const isFastMode = !!testData.isFastMode || isSpecialMode;
 
   return createPortal(
-    <div className="fixed inset-0 bg-[#0d0d0d] z-[9999] flex flex-col animate-in fade-in zoom-in-95 duration-200">
+    <div className="fixed inset-0 bg-[#09090b] z-[9999] flex flex-col">
       {/* Header */}
-      <div className="flex items-center justify-between p-4 border-b border-white/10 shrink-0 bg-[#121212]">
+      <div className="flex items-center justify-between p-4 border-b border-white/[0.08] shrink-0 bg-[#111114]">
         <div>
-          <h2 className="text-lg font-black text-white">{testData.title}</h2>
-          <p className="text-xs text-[#FEC204] font-bold">
-            Milliy Sertifikat (Rasch) • 45 ta savol (55 birlik) {isSpecialMode ? " • Maxsus" : isFastMode ? " • Faqat Javoblar" : ""}
+          <h2 className="text-lg font-bold text-white">{testData.title}</h2>
+          <p className="text-xs text-[#FEC204] font-semibold tabular-nums">
+            Milliy Sertifikat (Rasch) · 45 ta savol (55 birlik) {isSpecialMode ? " · Maxsus" : isFastMode ? " · Faqat Javoblar" : ""}
           </p>
         </div>
-        <div className="flex items-center gap-3">
-          <button onClick={onClose} className="px-4 py-2 rounded-lg bg-white/5 text-white/70 hover:bg-white/10 hover:text-white transition-colors text-sm font-bold">
+        <div className="flex items-center gap-2.5">
+          <button onClick={onClose} className="px-4 h-9 rounded-xl bg-white/[0.04] border border-white/[0.08] text-white/75 hover:bg-white/10 hover:text-white transition-colors text-sm font-medium">
             Yopish
           </button>
-          <button onClick={handleSave} disabled={isSaving} className="px-4 py-2 rounded-lg bg-[#FEC204] text-black hover:opacity-90 transition-colors text-sm font-bold flex items-center gap-2">
+          <button onClick={handleSave} disabled={isSaving} className="px-4 h-9 rounded-xl bg-[#FEC204] hover:bg-[#eab308] text-[#09090b] transition-colors text-sm font-semibold flex items-center gap-2 disabled:opacity-50">
             {isSaving ? 'Saqlanmoqda...' : 'Saqlash'}
           </button>
         </div>
       </div>
 
       {isFastMode ? (
-        <div className="flex-1 overflow-y-auto p-6 md:p-12 custom-scrollbar bg-[#0a0a0a]">
+        <div className="flex-1 overflow-y-auto p-6 md:p-10 custom-scrollbar bg-[#09090b]">
           <div className="max-w-5xl mx-auto">
             <div className="mb-8">
-              <label className="block text-sm font-bold text-white/70 mb-2">Test Nomi</label>
+              <label className="block text-xs font-semibold uppercase tracking-wider text-white/55 mb-2">Test Nomi</label>
               <input
                 type="text"
                 value={testData.title}
                 onChange={(e) => setTestData({ ...testData, title: e.target.value })}
-                className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-[#FEC204]"
+                className="w-full bg-black/40 border border-white/10 rounded-xl h-11 px-4 text-sm text-white placeholder:text-white/30 focus:outline-none focus:border-[#FEC204]"
                 placeholder={isSpecialMode ? "Maxsus test nomini kiriting (Masalan: Maxsus test 1-variant)" : "Test nomini kiriting (Masalan: Milliy Sertifikat 1-variant)"}
               />
             </div>
@@ -211,10 +213,10 @@ export default function AdminCertificateBuilder({ initialData, onClose, onSave }
               )}
             </div>
             
-            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-3 xl:grid-cols-4 gap-4 md:gap-6">
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-3 xl:grid-cols-4 gap-4 md:gap-5">
               {testData.questions.map((q, i) => (
-                <div key={q.id} className="bg-white/5 rounded-xl p-4 flex flex-col items-center gap-3 border border-white/10 relative">
-                  <span className="font-bold text-white/70 text-lg">{i + 1}-savol</span>
+                <div key={q.id} className="bg-[#141417] rounded-2xl p-4 flex flex-col items-center gap-3 border border-white/[0.08] relative">
+                  <span className="font-bold text-white/80 text-base tabular-nums">{i + 1}-savol</span>
                   
                   {q.isOpenEnded ? (
                     <div className="flex flex-col gap-2 w-full">
@@ -240,12 +242,12 @@ export default function AdminCertificateBuilder({ initialData, onClose, onSave }
                       </div>
                     </div>
                   ) : (
-                    <div className="flex gap-1 sm:gap-1.5 xl:gap-2 w-full justify-center flex-wrap">
+                    <div className="flex gap-1.5 w-full justify-center flex-wrap">
                       {q.options.map((_, optIndex) => (
                         <button
                           key={optIndex}
                           onClick={() => updateQuestion(i, 'correctOptionIndex', optIndex)}
-                          className={`w-8 h-8 sm:w-9 sm:h-9 xl:w-10 xl:h-10 text-xs sm:text-sm xl:text-base shrink-0 rounded-full font-bold transition-colors flex items-center justify-center ${q.correctOptionIndex === optIndex ? 'bg-[#FEC204] text-black' : 'bg-white/10 text-white hover:bg-white/20'}`}
+                          className={`w-9 h-9 text-xs sm:text-sm shrink-0 rounded-xl font-bold border transition-colors flex items-center justify-center ${q.correctOptionIndex === optIndex ? 'bg-[#FEC204] border-[#FEC204] text-[#09090b]' : 'bg-black/40 border-white/10 text-white/75 hover:border-white/30'}`}
                         >
                           {ALPHABET[optIndex]}
                         </button>
@@ -260,7 +262,7 @@ export default function AdminCertificateBuilder({ initialData, onClose, onSave }
       ) : (
         <div className="flex flex-1 overflow-hidden min-w-0">
         {/* Sidebar */}
-        <div className="w-64 border-r border-white/10 bg-[#0a0a0a] flex flex-col p-2 gap-1 overflow-hidden">
+        <div className="w-64 border-r border-white/[0.08] bg-[#111114] flex flex-col p-2.5 gap-1 overflow-hidden">
           <div className="flex-1 overflow-y-auto custom-scrollbar flex flex-col gap-1">
           {testData.questions.map((q, i) => {
             let label = "4 variant";
@@ -282,26 +284,26 @@ export default function AdminCertificateBuilder({ initialData, onClose, onSave }
             );
           })}
           </div>
-          <div className="mt-2 pt-2 border-t border-white/10 shrink-0">
+          <div className="mt-2 pt-2 border-t border-white/[0.08] shrink-0">
             <button
                onClick={() => setIsFastAnswerModeOpen(true)}
-               className="w-full py-3 px-4 bg-[#FEC204]/10 text-[#FEC204] hover:bg-[#FEC204]/20 rounded-lg font-bold text-sm transition-colors flex items-center justify-center gap-2"
+               className="w-full h-10 px-4 bg-[#FEC204]/10 border border-[#FEC204]/20 text-[#FEC204] hover:bg-[#FEC204]/20 rounded-xl font-semibold text-sm transition-colors flex items-center justify-center gap-2"
             >
-               <CheckCircle2 size={18} /> To'g'ri javoblar
+               <CheckCircle2 size={16} /> To'g'ri javoblar
             </button>
           </div>
         </div>
 
         {/* Main Editor */}
         {isFastAnswerModeOpen ? (
-          <div className="flex-1 overflow-y-auto p-6 md:p-8 bg-[#121212] custom-scrollbar">
+          <div className="flex-1 overflow-y-auto p-6 md:p-8 bg-[#09090b] custom-scrollbar">
               <div className="flex items-center justify-between mb-6">
-                 <h2 className="text-xl font-black text-white">To'g'ri javoblarni tez kiritish</h2>
+                 <h2 className="text-xl font-bold text-white">To'g'ri javoblarni tez kiritish</h2>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4">
                 {testData.questions.map((q, i) => (
-                  <div key={q.id} className="bg-white/5 rounded-xl p-4 flex flex-col items-center gap-3 border border-white/10 relative">
-                    <span className="font-bold text-white/70 text-lg">{i + 1}-savol</span>
+                  <div key={q.id} className="bg-[#141417] rounded-2xl p-4 flex flex-col items-center gap-3 border border-white/[0.08] relative">
+                    <span className="font-bold text-white/80 text-base tabular-nums">{i + 1}-savol</span>
                     {q.isOpenEnded ? (
                       <div className="flex flex-col gap-2 w-full">
                         <div className="flex items-center gap-2">
@@ -326,12 +328,12 @@ export default function AdminCertificateBuilder({ initialData, onClose, onSave }
                         </div>
                       </div>
                     ) : (
-                      <div className="flex gap-1 sm:gap-1.5 xl:gap-2 w-full justify-center flex-wrap">
+                      <div className="flex gap-1.5 w-full justify-center flex-wrap">
                         {q.options.map((_, optIndex) => (
                           <button
                             key={optIndex}
                             onClick={() => updateQuestion(i, 'correctOptionIndex', optIndex)}
-                            className={`w-8 h-8 sm:w-9 sm:h-9 xl:w-10 xl:h-10 text-xs sm:text-sm xl:text-base shrink-0 rounded-full font-bold transition-colors flex items-center justify-center ${q.correctOptionIndex === optIndex ? 'bg-[#FEC204] text-black' : 'bg-white/10 text-white hover:bg-white/20'}`}
+                            className={`w-9 h-9 text-xs sm:text-sm shrink-0 rounded-xl border font-bold transition-colors flex items-center justify-center ${q.correctOptionIndex === optIndex ? 'bg-[#FEC204] border-[#FEC204] text-[#09090b]' : 'bg-black/40 border-white/10 text-white/75 hover:border-white/30'}`}
                           >
                             {ALPHABET[optIndex]}
                           </button>
@@ -343,15 +345,15 @@ export default function AdminCertificateBuilder({ initialData, onClose, onSave }
               </div>
           </div>
         ) : (
-        <div className="flex-1 min-w-0 flex flex-col lg:flex-row overflow-hidden bg-[#0d0d0d]">
+        <div className="flex-1 min-w-0 flex flex-col lg:flex-row overflow-hidden bg-[#09090b]">
            {/* Editor panel */}
-           <div className="flex-1 min-w-0 flex flex-col border-r border-white/10 overflow-y-auto custom-scrollbar p-6">
+           <div className="flex-1 min-w-0 flex flex-col border-r border-white/[0.08] overflow-y-auto custom-scrollbar p-6">
               <div className="mb-6">
                 <div className="flex items-center justify-between mb-2">
-                  <label className="text-sm font-bold text-white/70">Savol matni (LaTeX formatida)</label>
-                  <button className="flex items-center gap-1.5 text-[#FEC204] text-xs font-bold hover:underline" onClick={() => {
-                     const url = prompt("Rasm URL manzilini kiriting:");
-                     if (url) updateQuestion(activeQuestion, 'imageUrl', url);
+                  <label className="text-xs font-semibold uppercase tracking-wider text-white/55">Savol matni (LaTeX formatida)</label>
+                  <button type="button" className="flex items-center gap-1.5 text-[#FEC204] text-xs font-semibold hover:underline" onClick={() => {
+                     setImageUrlInput(currentQ.imageUrl || '');
+                     setIsImageModalOpen(true);
                   }}>
                     <ImageIcon size={14} /> Rasm qo'shish
                   </button>
@@ -359,13 +361,13 @@ export default function AdminCertificateBuilder({ initialData, onClose, onSave }
                 <textarea 
                   value={currentQ.text}
                   onChange={(e) => updateQuestion(activeQuestion, 'text', e.target.value)}
-                  className="w-full h-32 glass-panel p-4 outline-none focus:border-[#FEC204]/50 text-sm custom-scrollbar"
+                  className="w-full h-32 bg-black/40 border border-white/10 rounded-xl p-4 outline-none focus:border-[#FEC204] text-sm text-white placeholder:text-white/30 custom-scrollbar"
                   placeholder="Misol: $\int_0^1 x^2 dx$ qanchaga teng?"
                 />
                 {currentQ.imageUrl && (
                    <div className="mt-3 relative inline-block group">
-                      <img src={currentQ.imageUrl} alt="Savol rasmi" className="max-h-32 rounded border border-white/10" />
-                      <button onClick={() => updateQuestion(activeQuestion, 'imageUrl', '')} className="absolute top-1 right-1 bg-black/60 p-1 rounded text-red-500 opacity-0 group-hover:opacity-100 transition-opacity">
+                      <img src={currentQ.imageUrl} alt="Savol rasmi" className="max-h-32 rounded-xl border border-white/10" />
+                      <button onClick={() => updateQuestion(activeQuestion, 'imageUrl', '')} className="absolute top-1.5 right-1.5 bg-black/70 p-1.5 rounded-lg text-red-400 opacity-0 group-hover:opacity-100 transition-opacity">
                         <Trash2 size={14} />
                       </button>
                    </div>
@@ -375,11 +377,11 @@ export default function AdminCertificateBuilder({ initialData, onClose, onSave }
               <div className="space-y-4">
                  {currentQ.isOpenEnded ? (
                     <div>
-                      <label className="text-sm font-bold text-white/70 mb-3 block">To'g'ri javoblar (a va b qismlar uchun)</label>
+                      <label className="text-xs font-semibold uppercase tracking-wider text-white/55 mb-3 block">To'g'ri javoblar (a va b qismlar uchun)</label>
                       <div className="space-y-4">
                         {currentQ.subAnswers?.map((sub, subIndex) => (
                            <div key={subIndex} className="flex flex-col gap-2">
-                              <span className="text-xs font-bold text-white/50">{sub.label}) qism uchun to'g'ri javob:</span>
+                              <span className="text-xs font-semibold text-white/55">{sub.label}) qism uchun to'g'ri javob:</span>
                               <MathAnswerField
                                 value={sub.correctAnswerText}
                                 onChange={(val) => updateSubAnswer(activeQuestion, subIndex, val)}
@@ -391,12 +393,12 @@ export default function AdminCertificateBuilder({ initialData, onClose, onSave }
                     </div>
                  ) : (
                     <div>
-                       <label className="text-sm font-bold text-white/70 mb-3 block">Variantlar</label>
+                       <label className="text-xs font-semibold uppercase tracking-wider text-white/55 mb-3 block">Variantlar</label>
                        {currentQ.options.map((opt, optIndex) => (
                           <div key={optIndex} className="flex items-start gap-3 mb-4">
                              <button
                                 onClick={() => updateQuestion(activeQuestion, 'correctOptionIndex', optIndex)}
-                               className={`mt-1.5 w-6 h-6 rounded-full shrink-0 flex items-center justify-center border-2 transition-colors ${currentQ.correctOptionIndex === optIndex ? 'border-[#FEC204] bg-[#FEC204] text-black' : 'border-white/20 text-transparent hover:border-white/40'}`}
+                               className={`mt-1.5 w-6 h-6 rounded-lg shrink-0 flex items-center justify-center border transition-colors ${currentQ.correctOptionIndex === optIndex ? 'border-[#FEC204] bg-[#FEC204] text-[#09090b]' : 'border-white/20 text-transparent hover:border-white/40'}`}
                              >
                                {currentQ.correctOptionIndex === optIndex && <CheckCircle2 size={14} />}
                              </button>
@@ -405,7 +407,7 @@ export default function AdminCertificateBuilder({ initialData, onClose, onSave }
                                 <textarea
                                    value={opt}
                                    onChange={(e) => updateOption(activeQuestion, optIndex, e.target.value)}
-                                   className="w-full glass-panel pl-8 p-3 outline-none focus:border-[#FEC204]/50 text-sm min-h-[50px] custom-scrollbar"
+                                   className="w-full bg-black/40 border border-white/10 rounded-xl pl-8 p-3 outline-none focus:border-[#FEC204] text-sm text-white placeholder:text-white/30 min-h-[50px] custom-scrollbar"
                                    placeholder="Variant matni..."
                                 />
                              </div>
@@ -417,8 +419,8 @@ export default function AdminCertificateBuilder({ initialData, onClose, onSave }
            </div>
 
            {/* Preview panel */}
-           <div className="flex-1 min-w-0 bg-[#121212] overflow-y-auto custom-scrollbar p-6">
-              <h3 className="text-sm font-bold text-white/40 mb-4 uppercase tracking-wider">Ko'rinish (Preview)</h3>
+           <div className="flex-1 min-w-0 bg-[#111114] overflow-y-auto custom-scrollbar p-6">
+              <h3 className="text-xs font-semibold text-white/45 mb-4 uppercase tracking-wider">Ko'rinish (Preview)</h3>
               <div className="bg-white text-black p-6 rounded-xl shadow-lg min-h-[300px] w-full overflow-hidden">
                  <div className="mb-4 max-w-none whitespace-pre-wrap overflow-x-auto custom-scrollbar" style={{ wordBreak: "break-word", overflowWrap: "anywhere" }}>
                     <Latex>{currentQ.text || 'Savol matni kiritilmagan...'}</Latex>
@@ -460,6 +462,28 @@ export default function AdminCertificateBuilder({ initialData, onClose, onSave }
         </div>
         )}
       </div>
+      )}
+      {isImageModalOpen && (
+        <div className="fixed inset-0 bg-black/75 backdrop-blur-sm z-[10000] flex items-center justify-center p-4" onClick={() => setIsImageModalOpen(false)}>
+          <div className="bg-[#141417] border border-white/[0.08] rounded-2xl w-full max-w-sm p-5 shadow-2xl" onClick={e => e.stopPropagation()}>
+            <h3 className="text-base font-bold text-white mb-3">Rasm URL manzili</h3>
+            <input
+              type="url"
+              autoFocus
+              value={imageUrlInput}
+              onChange={(e) => setImageUrlInput(e.target.value)}
+              placeholder="https://..."
+              className="w-full bg-black/40 border border-white/10 rounded-xl h-11 px-3.5 text-sm text-white placeholder:text-white/30 outline-none focus:border-[#FEC204] mb-4"
+            />
+            <div className="flex gap-2.5">
+              <button type="button" onClick={() => setIsImageModalOpen(false)} className="flex-1 h-10 rounded-xl border border-white/10 text-white/70 text-sm font-medium hover:bg-white/5">Bekor qilish</button>
+              <button type="button" onClick={() => {
+                if (imageUrlInput.trim()) updateQuestion(activeQuestion, 'imageUrl', imageUrlInput.trim());
+                setIsImageModalOpen(false);
+              }} className="flex-1 h-10 rounded-xl bg-[#FEC204] hover:bg-[#eab308] text-[#09090b] text-sm font-semibold">Qo'shish</button>
+            </div>
+          </div>
+        </div>
       )}
     </div>,
     document.body

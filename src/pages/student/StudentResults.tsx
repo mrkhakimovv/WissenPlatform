@@ -1,9 +1,9 @@
 import React, { useState, useEffect } from 'react';
-import { collection, query, where, getDocs, orderBy, doc, getDoc } from 'firebase/firestore';
+import { collection, query, where, getDocs } from 'firebase/firestore';
 import { db } from '../../lib/firebase';
 import { useAuth } from '../../contexts/AuthContext';
 import { Exam } from '../../types';
-import { CheckCircle, XCircle, Clock, Trophy } from 'lucide-react';
+import { Clock, Trophy, RotateCw } from 'lucide-react';
 import { motion } from 'motion/react';
 
 export default function StudentResults() {
@@ -24,7 +24,7 @@ export default function StudentResults() {
             where('studentId', '==', user.id)
           );
           const snap = await getDocs(q);
-          
+
           const examsSnap = await getDocs(collection(db, 'exams'));
           const examsMap = new Map<string, Exam>();
           examsSnap.docs.forEach(d => examsMap.set(d.id, { id: d.id, ...d.data() } as Exam));
@@ -42,7 +42,6 @@ export default function StudentResults() {
             };
           }).filter(r => r.examType !== 'certificate');
 
-          // group by exam and track total attempts and previous attempts scores
           const grouped = new Map();
           resData.forEach((res: any) => {
             if (!grouped.has(res.examId)) {
@@ -51,15 +50,14 @@ export default function StudentResults() {
               const currentBest = grouped.get(res.examId);
               const currentPercent = currentBest.total > 0 ? currentBest.score / currentBest.total : 0;
               const newPercent = res.total > 0 ? res.score / res.total : 0;
-              
-              // save previous score to list
+
               currentBest.allScores.push(`${res.score}/${res.total}`);
-              
+
               if (newPercent > currentPercent || (newPercent === currentPercent && new Date(res.submittedAt).getTime() > new Date(currentBest.submittedAt).getTime())) {
-                 const updated = { ...res, allScores: currentBest.allScores };
-                 grouped.set(res.examId, updated);
+                const updated = { ...res, allScores: currentBest.allScores };
+                grouped.set(res.examId, updated);
               } else {
-                 grouped.set(res.examId, currentBest);
+                grouped.set(res.examId, currentBest);
               }
             }
           });
@@ -70,7 +68,7 @@ export default function StudentResults() {
         } else {
           const snap = await getDocs(collection(db, 'exam_results'));
           const bestPerStudentExam = new Map();
-          
+
           snap.docs.forEach(d => {
             const data = d.data();
             if (!data.studentId || !data.examId) return;
@@ -116,7 +114,7 @@ export default function StudentResults() {
   if (loading) {
     return (
       <div className="flex items-center justify-center py-20">
-        <div className="w-10 h-10 border-4 border-[#FEC204] border-t-transparent rounded-full animate-spin"></div>
+        <div className="w-8 h-8 border-2 border-[#FEC204] border-t-transparent rounded-full animate-spin"></div>
       </div>
     );
   }
@@ -124,25 +122,25 @@ export default function StudentResults() {
   return (
     <div className="space-y-6 pb-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-[20px] font-black text-white tracking-[-0.5px]">
+        <div className="space-y-1">
+          <h1 className="text-2xl font-bold text-white tracking-tight">
             {activeTab === 'results' ? 'Natijalar' : 'Reyting'}
           </h1>
-          <p className="text-[12px] text-white/40 font-medium">
+          <p className="text-xs text-white/45 font-medium">
             {activeTab === 'results' ? 'Sizning ishlagan testlaringiz natijalari' : "Barcha o'quvchilarning test ishlash reytingi"}
           </p>
         </div>
-        
-        <div className="flex items-center gap-2 bg-[#1a1a1a] p-1 rounded-xl border border-white/5 self-start">
-          <button 
+
+        <div className="flex items-center gap-1 bg-black/40 p-1 rounded-xl border border-white/[0.08] self-start">
+          <button
             onClick={() => setActiveTab('results')}
-            className={`px-4 py-2 rounded-lg text-[13px] font-bold transition-all ${activeTab === 'results' ? 'bg-white/10 text-white' : 'text-white/40 hover:text-white/60'}`}
+            className={`px-4 h-9 rounded-lg text-xs font-semibold transition-colors ${activeTab === 'results' ? 'bg-[#FEC204] text-[#09090b]' : 'text-white/55 hover:text-white'}`}
           >
             Natijalar
           </button>
-          <button 
+          <button
             onClick={() => setActiveTab('rating')}
-            className={`px-4 py-2 rounded-lg text-[13px] font-bold transition-all ${activeTab === 'rating' ? 'bg-[#FEC204] text-black' : 'text-white/40 hover:text-white/60'}`}
+            className={`px-4 h-9 rounded-lg text-xs font-semibold transition-colors ${activeTab === 'rating' ? 'bg-[#FEC204] text-[#09090b]' : 'text-white/55 hover:text-white'}`}
           >
             Reyting
           </button>
@@ -158,60 +156,58 @@ export default function StudentResults() {
                 hour: '2-digit', minute: '2-digit'
               });
               const percent = res.total > 0 ? Math.round((res.score / res.total) * 100) : 0;
-              
+
               return (
                 <motion.div
-                  initial={{ opacity: 0, y: 10 }}
+                  initial={{ opacity: 0, y: 8 }}
                   animate={{ opacity: 1, y: 0 }}
                   key={res.id}
-                  className="glass-panel p-5 relative overflow-hidden group"
+                  className="bg-[#141417] border border-white/[0.08] rounded-2xl p-5 hover:border-white/15 transition-colors"
                 >
-                  <div className="absolute top-0 left-0 w-1 h-full bg-[#FEC204]"></div>
-                  
-                  <div className="flex justify-between items-start mb-4">
-                    <div>
-                      <h3 className="text-[16px] font-bold text-white mb-1">{res.examTitle}</h3>
-                      <div className="flex items-center gap-2 text-[11px] font-bold flex-wrap">
+                  <div className="flex justify-between items-start gap-3 mb-4">
+                    <div className="min-w-0">
+                      <h3 className="text-base font-bold text-white leading-snug mb-1">{res.examTitle}</h3>
+                      <div className="flex items-center gap-1.5 text-xs font-semibold flex-wrap">
                         <span className="text-[#FEC204]">
-                          {res.examTestId 
+                          {res.examTestId
                             ? (res.examSubject === 'Mavzulashtirilgan' ? 'Mavzulashtirilgan test' : res.examSubject)
                             : 'Imtihon'}
                         </span>
                         {!res.examTestId && res.examSubject && (
                           <>
-                            <span className="text-white/40">•</span>
+                            <span className="text-white/25">·</span>
                             <span className="text-[#FEC204]">{res.examSubject}</span>
                           </>
                         )}
                       </div>
                     </div>
-                    <div className="text-right">
-                      <div className="text-[24px] font-black text-white leading-none">
-                        {res.score} <span className="text-[14px] text-white/40 font-medium">/ {res.total}</span>
+                    <div className="text-right shrink-0 tabular-nums">
+                      <div className="text-2xl font-bold text-white leading-none">
+                        {res.score} <span className="text-sm text-white/40 font-medium">/ {res.total}</span>
                       </div>
-                      <div className="text-[12px] font-bold text-[#FEC204] mt-1">{percent}%</div>
+                      <div className="text-xs font-semibold text-[#FEC204] mt-1">{percent}%</div>
                     </div>
                   </div>
-                  
-                  <div className="flex flex-col gap-2">
-                    <div className="flex items-center gap-2 text-[12px] text-white/40 font-medium bg-white/5 p-2 rounded-lg">
-                      <Clock size={14} className="text-white/30" />
+
+                  <div className="flex flex-col gap-2 tabular-nums">
+                    <div className="flex items-center gap-2 text-xs text-white/55 bg-black/30 border border-white/[0.06] px-3 py-2 rounded-xl">
+                      <Clock size={14} className="text-white/35 shrink-0" />
                       <span>Topshirildi: {dateStr}</span>
                     </div>
                     {res.allScores && res.allScores.length > 1 && (
-                      <div className="flex flex-col gap-1 text-[12px] text-white/40 font-medium bg-white/5 p-2 rounded-lg">
+                      <div className="flex flex-col gap-1 text-xs text-white/55 bg-black/30 border border-white/[0.06] px-3 py-2 rounded-xl">
                         <div className="flex items-center gap-2">
-                          <span className="text-white/30 w-[14px] flex justify-center text-[10px]">🔄</span>
-                          <span>Eng yuqori natija ({res.attempts}-urinishda ko'rsatilgan)</span>
+                          <RotateCw size={13} className="text-white/35 shrink-0" />
+                          <span>Eng yuqori natija ({res.attempts}-urinishda)</span>
                         </div>
-                        <div className="pl-6 text-[11px] text-white/30 flex items-center gap-1">
+                        <div className="pl-5 text-[11px] text-white/40">
                           Barcha natijalar: {res.allScores.join(', ')}
                         </div>
                       </div>
                     )}
                     {(!res.allScores || res.allScores.length <= 1) && res.attempts > 0 && (
-                      <div className="flex items-center gap-2 text-[12px] text-white/40 font-medium bg-white/5 p-2 rounded-lg">
-                        <span className="text-white/30 w-[14px] flex justify-center text-[10px]">🔄</span>
+                      <div className="flex items-center gap-2 text-xs text-white/55 bg-black/30 border border-white/[0.06] px-3 py-2 rounded-xl">
+                        <RotateCw size={13} className="text-white/35 shrink-0" />
                         <span>1 ta urinish</span>
                       </div>
                     )}
@@ -221,49 +217,67 @@ export default function StudentResults() {
             })}
           </div>
         ) : (
-          <div className="glass-panel p-6 flex flex-col items-center justify-center opacity-70 border-dashed border-2 px-12 py-16">
-            <div className="w-16 h-16 rounded-full bg-white/5 flex items-center justify-center mb-4">
-              <span className="text-[24px]">🏆</span>
+          <div className="bg-[#141417] border border-dashed border-white/10 rounded-2xl px-6 py-16 flex flex-col items-center justify-center">
+            <div className="w-14 h-14 rounded-2xl bg-white/[0.04] border border-white/[0.08] flex items-center justify-center mb-4">
+              <Trophy size={24} className="text-white/35" />
             </div>
-            <h3 className="text-[18px] font-bold text-white mb-2">Natijalar yo'q</h3>
-            <p className="text-[13px] text-white/40 text-center max-w-sm font-medium">Siz hali hech qanday onlayn imtihon topshirmagansiz.</p>
+            <h3 className="text-base font-bold text-white mb-1.5">Natijalar yo'q</h3>
+            <p className="text-xs text-white/45 text-center max-w-sm">Siz hali hech qanday onlayn imtihon topshirmagansiz.</p>
           </div>
         )
       ) : (
         ratings.length > 0 ? (
-          <div className="flex flex-col gap-3">
-            {ratings.map((r, i) => (
-              <motion.div
-                initial={{ opacity: 0, x: -10 }}
-                animate={{ opacity: 1, x: 0 }}
-                key={r.studentId}
-                className={`glass-panel p-4 flex items-center gap-4 ${user?.id === r.studentId ? '!border-l-[3px] !border-[#FEC204] bg-[#FEC204]/5' : ''}`}
-              >
-                <div className={`w-8 h-8 rounded-full flex items-center justify-center font-bold text-[14px] shrink-0
-                  ${i === 0 ? 'bg-yellow-500 text-white' : i === 1 ? 'bg-gray-400 text-white' : i === 2 ? 'bg-amber-700 text-white' : 'bg-white/10 text-white/60'}`}
+          <div className="flex flex-col gap-2.5">
+            {ratings.map((r, i) => {
+              const isMe = user?.id === r.studentId;
+              return (
+                <motion.div
+                  initial={{ opacity: 0, y: 6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  key={r.studentId}
+                  className={`rounded-2xl p-4 flex items-center gap-4 border transition-colors ${
+                    isMe
+                      ? 'bg-[#FEC204]/[0.08] border-[#FEC204]/30'
+                      : 'bg-[#141417] border-white/[0.08]'
+                  }`}
                 >
-                  {i + 1}
-                </div>
-                <div className="flex-1">
-                  <h4 className="text-[15px] font-bold text-white leading-tight">{r.studentName || 'Nomsiz o\'quvchi'}</h4>
-                  <p className="text-[11px] font-medium text-white/40 mt-1">{r.examsCount} ta test ishlagan</p>
-                </div>
-                <div className="text-right">
-                  <div className="text-[18px] font-black text-white leading-none">
-                    {r.totalScore} <span className="text-[12px] text-white/40">/ {r.maxScore}</span>
+                  <div className={`w-9 h-9 rounded-xl flex items-center justify-center font-bold text-sm shrink-0 tabular-nums border ${
+                    i === 0
+                      ? 'bg-[#FEC204] border-[#FEC204] text-[#09090b]'
+                      : i === 1
+                        ? 'bg-zinc-300 border-zinc-300 text-[#09090b]'
+                        : i === 2
+                          ? 'bg-amber-700/80 border-amber-600 text-white'
+                          : 'bg-black/40 border-white/10 text-white/60'
+                  }`}>
+                    {i + 1}
                   </div>
-                  <div className="text-[12px] font-bold text-[#FEC204] mt-1">{r.percent}%</div>
-                </div>
-              </motion.div>
-            ))}
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-center gap-2">
+                      <h4 className="text-sm font-bold text-white leading-tight truncate">{r.studentName || 'Nomsiz o\'quvchi'}</h4>
+                      {isMe && (
+                        <span className="px-2 py-0.5 rounded-md bg-[#FEC204]/20 text-[#FEC204] text-[10px] font-bold">Siz</span>
+                      )}
+                    </div>
+                    <p className="text-xs text-white/45 mt-1 tabular-nums">{r.examsCount} ta test ishlagan</p>
+                  </div>
+                  <div className="text-right shrink-0 tabular-nums">
+                    <div className="text-base font-bold text-white leading-none">
+                      {r.totalScore} <span className="text-xs text-white/40 font-medium">/ {r.maxScore}</span>
+                    </div>
+                    <div className="text-xs font-semibold text-[#FEC204] mt-1">{r.percent}%</div>
+                  </div>
+                </motion.div>
+              );
+            })}
           </div>
         ) : (
-          <div className="glass-panel p-6 flex flex-col items-center justify-center opacity-70 border-dashed border-2 px-12 py-16">
-            <div className="w-16 h-16 rounded-full bg-white/5 flex items-center justify-center mb-4">
+          <div className="bg-[#141417] border border-dashed border-white/10 rounded-2xl px-6 py-16 flex flex-col items-center justify-center">
+            <div className="w-14 h-14 rounded-2xl bg-white/[0.04] border border-white/[0.08] flex items-center justify-center mb-4">
               <Trophy size={24} className="text-[#FEC204]" />
             </div>
-            <h3 className="text-[18px] font-bold text-white mb-2">Reyting bo'sh</h3>
-            <p className="text-[13px] text-white/40 text-center max-w-sm font-medium">Hali hech kim test ishlamagan ko'rinadi.</p>
+            <h3 className="text-base font-bold text-white mb-1.5">Reyting bo'sh</h3>
+            <p className="text-xs text-white/45 text-center max-w-sm">Hali hech kim test ishlamagan ko'rinadi.</p>
           </div>
         )
       )}

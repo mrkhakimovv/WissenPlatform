@@ -21,6 +21,7 @@ import AdminSATDatabase from "./pages/admin/AdminSATDatabase";
 import AdminMilliySertifikat from "./pages/admin/AdminMilliySertifikat";
 import AdminTestsDatabase from './pages/admin/AdminTestsDatabase';
 import AdminNews from './pages/admin/AdminNews';
+import AdminTelegramBot from './pages/admin/AdminTelegramBot';
 import AdminHomeworks from './pages/admin/AdminHomeworks';
 import StudentDashboard from './pages/student/StudentDashboard';
 import StudentPayments from './pages/student/StudentPayments';
@@ -157,6 +158,7 @@ export default function App() {
               <Route path="exams" element={<AdminExams />} />
               <Route path="homeworks" element={<AdminHomeworks />} />
               <Route path="news" element={<AdminNews />} />
+              <Route path="telegram-bot" element={<AuthGuard roles={['admin']}><AdminTelegramBot /></AuthGuard>} />
             </Route>
 
             {/* Student Routes */}

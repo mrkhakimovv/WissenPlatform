@@ -90,6 +90,18 @@ service cloud.firestore {
       allow create: if true;
       allow update, delete: if isAdmin();
     }
+
+    match /bot_settings/{docId} {
+      allow read, write: if isAdmin();
+    }
+
+    match /bot_broadcasts/{docId} {
+      allow read, write: if isAdmin();
+    }
+
+    match /bot_logs/{docId} {
+      allow read, write: if isAdmin();
+    }
     
     // Default deny
     match /{document=**} {

@@ -235,167 +235,297 @@ export default function AdminStudents() {
   }).sort((a, b) => new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime());
 
   return (
-    <div className="space-y-6 flex-1 flex flex-col h-full">
-      <div className="flex gap-4 border-b border-white/10 mb-6 shrink-0">
-        <button 
-          onClick={() => setActiveTab('active')} 
-          className={`pb-3 font-bold text-sm transition-colors relative ${activeTab === 'active' ? 'text-[#FEC204]' : 'text-white/50 hover:text-white'}`}
+    <div className="space-y-6 flex-1 flex flex-col h-full pb-6">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 shrink-0">
+        <div className="inline-flex bg-[#141417] p-1 rounded-xl border border-white/[0.08] w-fit">
+          <button
+            type="button"
+            onClick={() => setActiveTab('active')}
+            className={`px-4 py-2 rounded-lg font-bold text-xs md:text-sm transition-colors whitespace-nowrap ${
+              activeTab === 'active'
+                ? 'bg-[#FEC204] text-[#09090b]'
+                : 'text-white/60 hover:text-white'
+            }`}
+          >
+            Faol o&apos;quvchilar
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveTab('archived')}
+            className={`px-4 py-2 rounded-lg font-bold text-xs md:text-sm transition-colors whitespace-nowrap ${
+              activeTab === 'archived'
+                ? 'bg-[#FEC204] text-[#09090b]'
+                : 'text-white/60 hover:text-white'
+            }`}
+          >
+            Arxivlanganlar
+          </button>
+        </div>
+
+        <button
+          type="button"
+          onClick={() => {
+            setFormData({ fullName: '', username: '', password: '', groupId: '', monthlyFee: '', joinedDate: today });
+            setIsModalOpen(true);
+          }}
+          className="h-10 px-4 rounded-xl bg-[#FEC204] hover:bg-[#eab308] text-[#09090b] font-bold text-xs md:text-sm inline-flex items-center justify-center gap-2 transition-colors whitespace-nowrap"
         >
-          Faol o'quvchilar
-          {activeTab === 'active' && <div className="absolute bottom-0 left-0 w-full h-[2px] bg-[#FEC204] rounded-t-full"></div>}
-        </button>
-        <button 
-          onClick={() => setActiveTab('archived')} 
-          className={`pb-3 font-bold text-sm transition-colors relative ${activeTab === 'archived' ? 'text-[#FEC204]' : 'text-white/50 hover:text-white'}`}
-        >
-          Arxivlangan o'quvchilar
-          {activeTab === 'archived' && <div className="absolute bottom-0 left-0 w-full h-[2px] bg-[#FEC204] rounded-t-full"></div>}
+          <Plus size={16} strokeWidth={2.5} />
+          <span>Yangi o&apos;quvchi</span>
         </button>
       </div>
+
       <div className="relative shrink-0">
-        <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-[color:var(--theme-text-primary)]/40" size={18} />
-        <input 
-          type="text" 
-          placeholder="O'quvchilarni qidirish..." 
-          value={search || ""}
-          onChange={e => setSearch(e.target.value)}
-          className="w-full glass-panel py-3 pl-11 pr-4 focus:outline-none focus:border-[#FEC204]/50 text-[color:var(--theme-text-primary)] placeholder-white/30 text-sm"
+        <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 text-white/40" size={16} />
+        <input
+          type="text"
+          placeholder="O'quvchilarni qidirish..."
+          value={search || ''}
+          onChange={(e) => setSearch(e.target.value)}
+          className="w-full bg-[#141417] border border-white/10 rounded-xl h-11 pl-10 pr-4 focus:outline-none focus:border-[#FEC204]/60 text-white placeholder:text-white/35 text-sm transition-colors"
         />
       </div>
 
-      <div className="space-y-4 pb-24 md:space-y-0 md:grid md:grid-cols-2 lg:grid-cols-3 md:gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 pb-16">
         {filtered.map((student, i) => {
           const initials = student.fullName?.substring(0, 2).toUpperCase() || 'ST';
+          const isUnassigned = !(student.uGroups?.length || student.groups?.length || student.groupId);
           return (
-            <motion.div 
-              initial={{ opacity: 0, y: 10 }}
+            <motion.div
+              initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.2, delay: i*0.05 }}
-              key={student.id} 
-              className={`glass-panel p-5 flex flex-col relative group hover:border-[#FEC204]/30 transition-colors ${(!(student.uGroups?.length || student.groups?.length || student.groupId)) ? 'ring-2 ring-[#FEC204] shadow-[0_0_20px_rgba(254,194,4,0.1)]' : ''}`}
+              transition={{ duration: 0.18, delay: Math.min(i * 0.03, 0.24) }}
+              key={student.id}
+              className="bg-[#141417] border border-white/[0.08] hover:border-white/[0.16] rounded-2xl p-5 flex flex-col transition-colors"
             >
-              {/* Header: Avatar & Actions */}
-              <div className="flex justify-between items-start mb-3">
-                <div className="relative">
-                  <div className="w-14 h-14 rounded-[14px] bg-gradient-to-br from-white/10 to-white/5 border border-white/10 flex items-center justify-center overflow-hidden shadow-inner font-bold text-xl text-white/90">
-                    {initials}
-                  </div>
+              <div className="flex justify-between items-start mb-3.5">
+                <div className="w-12 h-12 rounded-xl bg-[#FEC204]/10 border border-[#FEC204]/25 flex items-center justify-center font-bold text-base text-[#FEC204] shrink-0">
+                  {initials}
                 </div>
-                
-                <div className="flex items-center gap-1 opacity-100 transition-opacity">
-                  <button onClick={(e) => openGroupAssign(e, student)} className="w-8 h-8 flex items-center justify-center bg-blue-500/10 text-blue-400 rounded-full hover:text-blue-300 hover:bg-blue-500/20 transition-colors" title="Guruhlarga biriktirish">
+
+                <div className="flex items-center gap-1">
+                  <button
+                    type="button"
+                    onClick={(e) => openGroupAssign(e, student)}
+                    className="w-8 h-8 flex items-center justify-center bg-sky-500/10 text-sky-400 rounded-xl hover:bg-sky-500/20 transition-colors"
+                    title="Guruhlarga biriktirish"
+                  >
                     <Layers size={14} />
                   </button>
-                  <button onClick={(e) => openEdit(e, student)} className="w-8 h-8 flex items-center justify-center bg-white/5 text-white/70 rounded-full hover:text-white hover:bg-white/20 transition-colors">
+                  <button
+                    type="button"
+                    onClick={(e) => openEdit(e, student)}
+                    className="w-8 h-8 flex items-center justify-center bg-white/[0.05] text-white/70 rounded-xl hover:text-white hover:bg-white/[0.12] transition-colors"
+                    title="Tahrirlash"
+                  >
                     <Edit2 size={14} />
                   </button>
-                  <button onClick={(e) => handleArchive(e, student.id, student.fullName, student.status === 'archived')} className="w-8 h-8 flex items-center justify-center bg-orange-500/10 text-orange-400 rounded-full hover:text-orange-300 hover:bg-orange-500/20 transition-colors" title={student.status === 'archived' ? "Faollashtirish" : "Arxivlash"}>
+                  <button
+                    type="button"
+                    onClick={(e) => handleArchive(e, student.id, student.fullName, student.status === 'archived')}
+                    className="w-8 h-8 flex items-center justify-center bg-amber-500/10 text-amber-400 rounded-xl hover:bg-amber-500/20 transition-colors"
+                    title={student.status === 'archived' ? 'Faollashtirish' : 'Arxivlash'}
+                  >
                     {student.status === 'archived' ? <CheckCircle2 size={14} /> : <Archive size={14} />}
                   </button>
-                  <button onClick={(e) => handleDelete(e, student.id, student.fullName)} className="w-8 h-8 flex items-center justify-center bg-red-500/10 text-red-400 rounded-full hover:bg-red-500/20 transition-colors">
+                  <button
+                    type="button"
+                    onClick={(e) => handleDelete(e, student.id, student.fullName)}
+                    className="w-8 h-8 flex items-center justify-center bg-rose-500/10 text-rose-400 rounded-xl hover:bg-rose-500/20 transition-colors"
+                    title="O'chirish"
+                  >
                     <Trash2 size={14} />
                   </button>
                 </div>
               </div>
 
-              {/* Info: Name & ID */}
-              <div className="mb-4">
-                <h3 className="text-[18px] font-bold text-white leading-tight line-clamp-2">{student.fullName}</h3>
-                <p className="text-[12px] text-blue-400 font-semibold mt-1">ID: #{student.id.substring(0,7).toUpperCase()}</p>
+              <div className="mb-3.5">
+                <div className="flex items-start justify-between gap-2">
+                  <h3 className="text-base font-bold text-white leading-snug line-clamp-2">{student.fullName}</h3>
+                  {isUnassigned && (
+                    <span className="px-2 py-0.5 rounded-lg bg-[#FEC204]/12 text-[#FEC204] border border-[#FEC204]/25 text-[10px] font-bold shrink-0">
+                      Guruhsiz
+                    </span>
+                  )}
+                </div>
+                <p className="text-[11px] text-white/45 font-semibold mt-1 tabular-nums">
+                  ID #{student.id.substring(0, 7).toUpperCase()}
+                </p>
               </div>
 
-              <div className="w-full h-px bg-white/10 mb-4"></div>
+              <div className="w-full h-px bg-white/[0.06] mb-3.5" />
 
-              {/* Details List */}
-              <div className="space-y-3 mb-6 flex-1">
-                <div className="flex justify-between items-center">
-                  <span className="text-[13px] text-white/50">Telefon:</span>
-                  <span className="text-[13px] text-blue-400 font-medium">{student.phone || 'Kiritilmagan'}</span>
+              <div className="space-y-2 mb-4 flex-1 text-xs">
+                <div className="flex justify-between items-center gap-2">
+                  <span className="text-white/45">Telefon</span>
+                  <span className="text-white/85 font-medium tabular-nums">
+                    {student.phone || 'Kiritilmagan'}
+                  </span>
                 </div>
-                <div className="flex justify-between items-center">
-                  <span className="text-[13px] text-white/50">Guruh:</span>
-                  <span className="text-[13px] text-white/90 font-medium truncate max-w-[120px] text-right" title={
-                    (() => {
-                      const sGroups = groups.filter(g => student.uGroups?.includes(g.id) || student.groups?.includes(g.id) || g.id === student.groupId);
-                      return sGroups.length > 0 ? sGroups.map(g => g.name).join(', ') : 'Yo\'q';
-                    })()
-                  }>
+                <div className="flex justify-between items-center gap-2">
+                  <span className="text-white/45">Guruh</span>
+                  <span
+                    className="text-white/90 font-medium truncate max-w-[150px] text-right"
+                    title={(() => {
+                      const sGroups = groups.filter(
+                        (g) =>
+                          student.uGroups?.includes(g.id) ||
+                          student.groups?.includes(g.id) ||
+                          g.id === student.groupId
+                      );
+                      return sGroups.length > 0 ? sGroups.map((g) => g.name).join(', ') : "Yo'q";
+                    })()}
+                  >
                     {(() => {
-                      const sGroups = groups.filter(g => student.uGroups?.includes(g.id) || student.groups?.includes(g.id) || g.id === student.groupId);
-                      if (sGroups.length === 0) return 'Yo\'q';
+                      const sGroups = groups.filter(
+                        (g) =>
+                          student.uGroups?.includes(g.id) ||
+                          student.groups?.includes(g.id) ||
+                          g.id === student.groupId
+                      );
+                      if (sGroups.length === 0) return "Yo'q";
                       if (sGroups.length > 1) return `${sGroups.length} ta guruh`;
                       return sGroups[0].name || 'Nomsiz guruh';
                     })()}
                   </span>
                 </div>
-                <div className="flex justify-between items-center">
-                  <span className="text-[13px] text-white/50">Username:</span>
-                  <span className="text-[13px] text-white/90 font-medium truncate max-w-[120px] text-right">{student.username}</span>
+                <div className="flex justify-between items-center gap-2">
+                  <span className="text-white/45">Username</span>
+                  <span className="text-white/85 font-medium truncate max-w-[150px] text-right">
+                    {student.username}
+                  </span>
                 </div>
-                <div className="flex justify-between items-center">
-                  <span className="text-[13px] text-white/50">Parol:</span>
-                  <span className="text-[13px] text-white/90 font-medium">{student.password || '***'}</span>
+                <div className="flex justify-between items-center gap-2">
+                  <span className="text-white/45">Parol</span>
+                  <span className="text-white/85 font-medium tabular-nums">{student.password || '***'}</span>
                 </div>
               </div>
 
-              {/* Button */}
-              <button 
-                onClick={() => openProfile(student)} 
-                className="w-full py-3 rounded-[12px] border border-blue-400/30 text-blue-400 text-[13px] font-bold hover:bg-blue-400/10 transition-colors mt-auto flex items-center justify-center"
+              <button
+                type="button"
+                onClick={() => openProfile(student)}
+                className="w-full h-10 rounded-xl bg-white/[0.05] hover:bg-[#FEC204]/15 border border-white/[0.08] hover:border-[#FEC204]/30 text-white/85 hover:text-[#FEC204] text-xs font-bold transition-colors mt-auto flex items-center justify-center"
               >
-                Batafsil ma'lumot
+                Batafsil ma&apos;lumot
               </button>
             </motion.div>
-          )
+          );
         })}
-        {filtered.length === 0 && <p className="text-center text-[color:var(--theme-text-primary)]/40 py-6 text-sm col-span-full">Topilmadi</p>}
+        {filtered.length === 0 && (
+          <div className="col-span-full bg-[#141417] border border-dashed border-white/15 rounded-2xl py-12 text-center text-white/45 text-sm">
+            O&apos;quvchilar topilmadi
+          </div>
+        )}
       </div>
 
-
-
       {isModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm sm:absolute">
-          <div className="glass-panel w-full max-w-sm p-6 bg-[#1a1a1a]/80 max-h-[85vh] overflow-y-auto">
-            <h2 className="text-lg font-bold mb-4 text-[color:var(--theme-text-primary)]">Yangi o'quvchi</h2>
-            <form onSubmit={handleAdd} className="space-y-4">
-              <input required placeholder="F.I.SH." value={formData.fullName || ""} onChange={e=>setFormData({...formData, fullName: e.target.value})} className="w-full glass-panel p-3 outline-none focus:border-[#FEC204]/50 text-sm placeholder-white/30" />
-              <input required placeholder="Login" value={formData.username || ""} onChange={e=>setFormData({...formData, username: e.target.value})} className="w-full glass-panel p-3 outline-none focus:border-[#FEC204]/50 text-sm placeholder-white/30" />
-              <input required placeholder="Parol" type="text" value={formData.password || ""} onChange={e=>setFormData({...formData, password: e.target.value})} className="w-full glass-panel p-3 outline-none focus:border-[#FEC204]/50 text-sm placeholder-white/30" />
-              <select required value={formData.groupId || ""} onChange={e=>setFormData({...formData, groupId: e.target.value})} className="w-full glass-panel p-3 outline-none focus:border-[#FEC204]/50 text-sm placeholder-white/30 text-[color:var(--theme-text-primary)] appearance-none" style={{ colorScheme: "dark" }}>
-                <option value="" disabled>Guruhni tanlang</option>
-                {groups.map(g => <option key={g.id} value={g.id || ""} className="bg-[#1a1a1a]">{g.name} — {g.subject}</option>)}
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+          <div className="bg-[#141417] border border-white/10 rounded-2xl w-full max-w-sm p-6 max-h-[88vh] overflow-y-auto shadow-2xl">
+            <div className="flex items-center justify-between mb-4">
+              <h2 className="text-lg font-bold text-white">Yangi o&apos;quvchi</h2>
+              <button
+                type="button"
+                onClick={() => setIsModalOpen(false)}
+                className="w-8 h-8 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] text-white/60 hover:text-white flex items-center justify-center"
+              >
+                <X size={16} />
+              </button>
+            </div>
+            <form onSubmit={handleAdd} className="space-y-3.5">
+              <input
+                required
+                placeholder="F.I.SH."
+                value={formData.fullName || ''}
+                onChange={(e) => setFormData({ ...formData, fullName: e.target.value })}
+                className="w-full bg-black/40 border border-white/10 rounded-xl px-3.5 h-11 outline-none focus:border-[#FEC204]/60 text-sm text-white placeholder:text-white/30"
+              />
+              <input
+                required
+                placeholder="Login"
+                value={formData.username || ''}
+                onChange={(e) => setFormData({ ...formData, username: e.target.value })}
+                className="w-full bg-black/40 border border-white/10 rounded-xl px-3.5 h-11 outline-none focus:border-[#FEC204]/60 text-sm text-white placeholder:text-white/30"
+              />
+              <input
+                required
+                placeholder="Parol"
+                type="text"
+                value={formData.password || ''}
+                onChange={(e) => setFormData({ ...formData, password: e.target.value })}
+                className="w-full bg-black/40 border border-white/10 rounded-xl px-3.5 h-11 outline-none focus:border-[#FEC204]/60 text-sm text-white placeholder:text-white/30"
+              />
+              <select
+                required
+                value={formData.groupId || ''}
+                onChange={(e) => setFormData({ ...formData, groupId: e.target.value })}
+                className="w-full bg-black/40 border border-white/10 rounded-xl px-3.5 h-11 outline-none focus:border-[#FEC204]/60 text-sm text-white appearance-none [color-scheme:dark]"
+              >
+                <option value="" disabled>
+                  Guruhni tanlang
+                </option>
+                {groups.map((g) => (
+                  <option key={g.id} value={g.id || ''} className="bg-[#141417]">
+                    {g.name} — {g.subject}
+                  </option>
+                ))}
               </select>
-              <input required placeholder="Oylik to'lov (so'm)" type="number" value={formData.monthlyFee || ""} onChange={e=>setFormData({...formData, monthlyFee: e.target.value})} className="w-full glass-panel p-3 outline-none focus:border-[#FEC204]/50 text-sm placeholder-white/30" />
-              
+              <input
+                required
+                placeholder="Oylik to'lov (so'm)"
+                type="number"
+                value={formData.monthlyFee || ''}
+                onChange={(e) => setFormData({ ...formData, monthlyFee: e.target.value })}
+                className="w-full bg-black/40 border border-white/10 rounded-xl px-3.5 h-11 outline-none focus:border-[#FEC204]/60 text-sm text-white placeholder:text-white/30"
+              />
+
               <div className="space-y-1">
-                <label className="text-[11px] text-[color:var(--theme-text-primary)]/50 px-1 uppercase tracking-wider font-bold">Kelgan sanasi:</label>
-                <input required type="date" value={formData.joinedDate || ""} onChange={e=>setFormData({...formData, joinedDate: e.target.value})} className="w-full glass-panel p-3 outline-none focus:border-[#FEC204]/50 text-sm text-[color:var(--theme-text-primary)]/90" style={{ colorScheme: "dark" }} />
+                <label className="text-xs text-white/55 font-bold block">Kelgan sanasi</label>
+                <input
+                  required
+                  type="date"
+                  value={formData.joinedDate || ''}
+                  onChange={(e) => setFormData({ ...formData, joinedDate: e.target.value })}
+                  className="w-full bg-black/40 border border-white/10 rounded-xl px-3.5 h-11 outline-none focus:border-[#FEC204]/60 text-sm text-white [color-scheme:dark]"
+                />
               </div>
 
               {formData.monthlyFee && formData.joinedDate && (
-                <div className="bg-white/5 border border-[color:var(--glass-border)] rounded-xl p-3 text-[11px] text-[color:var(--theme-text-primary)]/70 space-y-1.5 mt-2">
+                <div className="bg-black/35 border border-white/[0.08] rounded-xl p-3 text-xs text-white/70 space-y-2 tabular-nums">
                   {(() => {
                     const info = getProratedInfo();
-                    if(!info) return null;
+                    if (!info) return null;
                     return (
                       <>
                         <div className="flex justify-between items-center">
                           <span>Shu oy qolgan kunlar:</span>
-                          <span className="font-bold text-[color:var(--theme-text-primary)] bg-white/10 px-2 py-0.5 rounded-full">{info.remaining} / {info.totalDays} ({info.percent}%)</span>
+                          <span className="font-bold text-white">
+                            {info.remaining} / {info.totalDays} ({info.percent}%)
+                          </span>
                         </div>
-                        <div className="flex justify-between items-center bg-[#FEC204]/10 -mx-3 -mb-3 p-3 rounded-b-xl border-t border-[#FEC204]/20 mt-2">
-                          <span className="font-medium text-[#FEC204]">Ushbu oy uchun to'lov:</span>
-                          <span className="font-bold text-[#FEC204] text-sm">{info.amount.toLocaleString()} so'm</span>
+                        <div className="flex justify-between items-center bg-[#FEC204]/10 -mx-3 -mb-3 p-3 rounded-b-xl border-t border-[#FEC204]/20">
+                          <span className="font-semibold text-[#FEC204]">Ushbu oy uchun to&apos;lov:</span>
+                          <span className="font-bold text-[#FEC204]">{info.amount.toLocaleString()} so&apos;m</span>
                         </div>
                       </>
-                    )
+                    );
                   })()}
                 </div>
               )}
-              
-              <div className="flex gap-3 pt-2 mt-4">
-                <button type="button" onClick={()=>setIsModalOpen(false)} className="flex-1 py-3 rounded-xl border border-[color:var(--glass-border)] text-sm font-medium hover:bg-white/5">Bekor qilish</button>
-                <button type="submit" className="flex-1 glass-button py-3 text-sm">Qo'shish</button>
+
+              <div className="flex gap-3 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setIsModalOpen(false)}
+                  className="flex-1 h-11 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] text-white/75 text-sm font-bold"
+                >
+                  Bekor qilish
+                </button>
+                <button
+                  type="submit"
+                  className="flex-1 h-11 rounded-xl bg-[#FEC204] hover:bg-[#eab308] text-[#09090b] text-sm font-bold"
+                >
+                  Qo&apos;shish
+                </button>
               </div>
             </form>
           </div>
@@ -404,40 +534,109 @@ export default function AdminStudents() {
 
       {/* Edit Modal */}
       {isEditModalOpen && editingStudent && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm sm:absolute">
-          <div className="glass-panel w-full max-w-sm p-6 bg-[#1a1a1a]/80">
-            <h2 className="text-lg font-bold mb-4 text-[color:var(--theme-text-primary)]">Tahrirlash: {editingStudent.fullName}</h2>
-            <form onSubmit={handleEdit} className="space-y-4 max-h-[70vh] overflow-y-auto pr-2 custom-scrollbar">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+          <div className="bg-[#141417] border border-white/10 rounded-2xl w-full max-w-sm p-6 shadow-2xl">
+            <div className="flex items-center justify-between mb-4">
+              <h2 className="text-lg font-bold text-white truncate pr-2">Tahrirlash: {editingStudent.fullName}</h2>
+              <button
+                type="button"
+                onClick={() => {
+                  setIsEditModalOpen(false);
+                  setEditingStudent(null);
+                }}
+                className="w-8 h-8 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] text-white/60 hover:text-white flex items-center justify-center shrink-0"
+              >
+                <X size={16} />
+              </button>
+            </div>
+            <form onSubmit={handleEdit} className="space-y-3.5 max-h-[72vh] overflow-y-auto pr-1 custom-scrollbar">
               <div>
-                <label className="text-[11px] text-[color:var(--theme-text-primary)]/50 px-1 uppercase tracking-wider font-bold mb-1 block">F.I.SH.</label>
-                <input required placeholder="F.I.SH." value={editData.fullName || ""} onChange={e=>setEditData({...editData, fullName: e.target.value})} className="w-full glass-panel p-3 outline-none focus:border-[#FEC204]/50 text-sm placeholder-white/30 text-[color:var(--theme-text-primary)]" />
+                <label className="text-xs text-white/55 font-bold mb-1 block">F.I.SH.</label>
+                <input
+                  required
+                  placeholder="F.I.SH."
+                  value={editData.fullName || ''}
+                  onChange={(e) => setEditData({ ...editData, fullName: e.target.value })}
+                  className="w-full bg-black/40 border border-white/10 rounded-xl px-3.5 h-11 outline-none focus:border-[#FEC204]/60 text-sm text-white"
+                />
               </div>
               <div>
-                <label className="text-[11px] text-[color:var(--theme-text-primary)]/50 px-1 uppercase tracking-wider font-bold mb-1 block">Login</label>
-                <input required placeholder="Login" value={editData.username || ""} onChange={e=>setEditData({...editData, username: e.target.value})} className="w-full glass-panel p-3 outline-none focus:border-[#FEC204]/50 text-sm placeholder-white/30 text-[color:var(--theme-text-primary)]" />
+                <label className="text-xs text-white/55 font-bold mb-1 block">Login</label>
+                <input
+                  required
+                  placeholder="Login"
+                  value={editData.username || ''}
+                  onChange={(e) => setEditData({ ...editData, username: e.target.value })}
+                  className="w-full bg-black/40 border border-white/10 rounded-xl px-3.5 h-11 outline-none focus:border-[#FEC204]/60 text-sm text-white"
+                />
               </div>
               <div>
-                <label className="text-[11px] text-[color:var(--theme-text-primary)]/50 px-1 uppercase tracking-wider font-bold mb-1 block">Parol</label>
-                <input required placeholder="Parol" type="text" value={editData.password || ""} onChange={e=>setEditData({...editData, password: e.target.value})} className="w-full glass-panel p-3 outline-none focus:border-[#FEC204]/50 text-sm placeholder-white/30 text-[color:var(--theme-text-primary)]" />
+                <label className="text-xs text-white/55 font-bold mb-1 block">Parol</label>
+                <input
+                  required
+                  placeholder="Parol"
+                  type="text"
+                  value={editData.password || ''}
+                  onChange={(e) => setEditData({ ...editData, password: e.target.value })}
+                  className="w-full bg-black/40 border border-white/10 rounded-xl px-3.5 h-11 outline-none focus:border-[#FEC204]/60 text-sm text-white"
+                />
               </div>
               <div>
-                <label className="text-[11px] text-[color:var(--theme-text-primary)]/50 px-1 uppercase tracking-wider font-bold mb-1 block">Guruh</label>
-                <select required value={editData.groupId || ""} onChange={e=>setEditData({...editData, groupId: e.target.value})} className="w-full glass-panel p-3 outline-none focus:border-[#FEC204]/50 text-sm text-[color:var(--theme-text-primary)] appearance-none" style={{ colorScheme: "dark" }}>
-                  <option value="" disabled>Guruhni tanlang</option>
-                  {groups.map(g => <option key={g.id} value={g.id || ""} className="bg-[#1a1a1a]">{g.name} — {g.subject}</option>)}
+                <label className="text-xs text-white/55 font-bold mb-1 block">Guruh</label>
+                <select
+                  required
+                  value={editData.groupId || ''}
+                  onChange={(e) => setEditData({ ...editData, groupId: e.target.value })}
+                  className="w-full bg-black/40 border border-white/10 rounded-xl px-3.5 h-11 outline-none focus:border-[#FEC204]/60 text-sm text-white appearance-none [color-scheme:dark]"
+                >
+                  <option value="" disabled>
+                    Guruhni tanlang
+                  </option>
+                  {groups.map((g) => (
+                    <option key={g.id} value={g.id || ''} className="bg-[#141417]">
+                      {g.name} — {g.subject}
+                    </option>
+                  ))}
                 </select>
               </div>
               <div>
-                <label className="text-[11px] text-[color:var(--theme-text-primary)]/50 px-1 uppercase tracking-wider font-bold mb-1 block">Oylik to'lov</label>
-                <input required type="number" placeholder="Oylik to'lov (so'm)" value={editData.monthlyFee || ""} onChange={e=>setEditData({...editData, monthlyFee: e.target.value})} className="w-full glass-panel p-3 outline-none focus:border-[#FEC204]/50 text-sm placeholder-white/30 text-[color:var(--theme-text-primary)]" />
+                <label className="text-xs text-white/55 font-bold mb-1 block">Oylik to&apos;lov</label>
+                <input
+                  required
+                  type="number"
+                  placeholder="Oylik to'lov (so'm)"
+                  value={editData.monthlyFee || ''}
+                  onChange={(e) => setEditData({ ...editData, monthlyFee: e.target.value })}
+                  className="w-full bg-black/40 border border-white/10 rounded-xl px-3.5 h-11 outline-none focus:border-[#FEC204]/60 text-sm text-white"
+                />
               </div>
               <div className="space-y-1">
-                <label className="text-[11px] text-[color:var(--theme-text-primary)]/50 px-1 uppercase tracking-wider font-bold">Kelgan sanasi:</label>
-                <input required type="date" value={editData.joinedDate || ""} onChange={e=>setEditData({...editData, joinedDate: e.target.value})} className="w-full glass-panel p-3 outline-none focus:border-[#FEC204]/50 text-sm text-[color:var(--theme-text-primary)]/90" style={{ colorScheme: "dark" }} />
+                <label className="text-xs text-white/55 font-bold block">Kelgan sanasi</label>
+                <input
+                  required
+                  type="date"
+                  value={editData.joinedDate || ''}
+                  onChange={(e) => setEditData({ ...editData, joinedDate: e.target.value })}
+                  className="w-full bg-black/40 border border-white/10 rounded-xl px-3.5 h-11 outline-none focus:border-[#FEC204]/60 text-sm text-white [color-scheme:dark]"
+                />
               </div>
-              <div className="flex gap-3 pt-2 mt-4 sticky bottom-0 bg-[#1a1a1a]/90 backdrop-blur pb-2">
-                <button type="button" onClick={()=>{setIsEditModalOpen(false); setEditingStudent(null);}} className="flex-1 py-3 rounded-xl border border-[color:var(--glass-border)] text-sm font-medium hover:bg-white/5 text-[color:var(--theme-text-primary)]">Bekor qilish</button>
-                <button type="submit" className="flex-1 bg-[#FEC204] text-black rounded-xl py-3 text-sm font-bold active:scale-95 transition-transform">Saqlash</button>
+              <div className="flex gap-3 pt-2 sticky bottom-0 bg-[#141417] pb-1">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIsEditModalOpen(false);
+                    setEditingStudent(null);
+                  }}
+                  className="flex-1 h-11 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] text-sm font-bold text-white/75"
+                >
+                  Bekor qilish
+                </button>
+                <button
+                  type="submit"
+                  className="flex-1 h-11 bg-[#FEC204] hover:bg-[#eab308] text-[#09090b] rounded-xl text-sm font-bold"
+                >
+                  Saqlash
+                </button>
               </div>
             </form>
           </div>
@@ -447,75 +646,121 @@ export default function AdminStudents() {
       {/* Profile Modal */}
       <AnimatePresence>
         {selectedStudent && (
-          <motion.div 
+          <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 flex justify-end bg-black/60 backdrop-blur-sm sm:absolute"
+            className="fixed inset-0 z-50 flex justify-end bg-black/75 backdrop-blur-sm"
           >
-            <motion.div 
-              initial={{ x: "100%" }}
+            <motion.div
+              initial={{ x: '100%' }}
               animate={{ x: 0 }}
-              exit={{ x: "100%" }}
-              transition={{ type: "spring", damping: 25, stiffness: 200 }}
-              className="w-full max-w-md h-full bg-[#0d0d0d] border-l border-white/10 p-6 flex flex-col shadow-2xl overflow-y-auto"
+              exit={{ x: '100%' }}
+              transition={{ type: 'spring', damping: 28, stiffness: 240 }}
+              className="w-full max-w-md h-full bg-[#111114] border-l border-white/[0.08] p-6 flex flex-col shadow-2xl overflow-y-auto"
             >
-              <div className="flex items-center justify-between mb-8">
-                <h2 className="text-[20px] font-black text-white">O'quvchi Profili</h2>
-                <button onClick={() => setSelectedStudent(null)} className="p-2 bg-white/5 rounded-full text-white/40 hover:text-white transition-colors">
-                  <X size={18} />
+              <div className="flex items-center justify-between mb-6">
+                <h2 className="text-lg font-bold text-white">O&apos;quvchi Profili</h2>
+                <button
+                  type="button"
+                  onClick={() => setSelectedStudent(null)}
+                  className="w-8 h-8 bg-white/[0.05] hover:bg-white/[0.1] rounded-xl text-white/60 hover:text-white flex items-center justify-center transition-colors"
+                >
+                  <X size={16} />
                 </button>
               </div>
 
-              <div className="flex items-center gap-4 mb-8">
-                <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-white/10 to-white/5 border border-white/10 flex items-center justify-center text-2xl font-bold text-white">
-                  {selectedStudent.fullName.substring(0,2).toUpperCase()}
+              <div className="flex items-center gap-4 mb-6 p-4 rounded-2xl bg-[#141417] border border-white/[0.08]">
+                <div className="w-14 h-14 rounded-xl bg-[#FEC204]/12 border border-[#FEC204]/25 flex items-center justify-center text-lg font-bold text-[#FEC204] shrink-0">
+                  {selectedStudent.fullName.substring(0, 2).toUpperCase()}
                 </div>
-                <div>
-                  <h3 className="text-[18px] font-bold text-white">{selectedStudent.fullName}</h3>
-                  <p className="text-[13px] text-white/40">@{selectedStudent.username}</p>
-                  <p className="text-[12px] font-medium text-[#FEC204] mt-1">
-                    Guruh: {(() => {
-                      const sGroups = groups.filter(g => selectedStudent.uGroups?.includes(g.id) || selectedStudent.groups?.includes(g.id) || g.id === selectedStudent.groupId);
-                      return sGroups.length > 0 ? sGroups.map(g => g.name).join(', ') : 'Noma\'lum';
+                <div className="min-w-0">
+                  <h3 className="text-base font-bold text-white truncate">{selectedStudent.fullName}</h3>
+                  <p className="text-xs text-white/45">@{selectedStudent.username}</p>
+                  <p className="text-xs font-semibold text-[#FEC204] mt-1 truncate">
+                    {(() => {
+                      const sGroups = groups.filter(
+                        (g) =>
+                          selectedStudent.uGroups?.includes(g.id) ||
+                          selectedStudent.groups?.includes(g.id) ||
+                          g.id === selectedStudent.groupId
+                      );
+                      return sGroups.length > 0 ? sGroups.map((g) => g.name).join(', ') : "Guruhsiz";
                     })()}
                   </p>
                 </div>
               </div>
 
-              
-              <div className="space-y-6">
+              <div className="space-y-5">
                 <div>
-                  <h4 className="text-[11px] uppercase tracking-widest font-bold text-white/40 mb-3">Tizimda O'tkazgan Vaqti (Daqiqa)</h4>
-                  <div className="glass-panel p-4 h-48 flex items-center justify-center">
+                  <h4 className="text-[11px] uppercase tracking-wider font-bold text-white/45 mb-2.5">
+                    Tizimdagi faolligi (Daqiqa)
+                  </h4>
+                  <div className="bg-[#141417] border border-white/[0.08] rounded-2xl p-4 h-48">
                     <ResponsiveContainer width="100%" height="100%">
-                        <BarChart data={Array.from({length: 7}).map((_, i) => {
+                      <BarChart
+                        data={Array.from({ length: 7 }).map((_, idx) => {
                           const d = new Date();
-                          d.setDate(d.getDate() - 6 + i);
-                          const ds = [d.getFullYear(), String(d.getMonth() + 1).padStart(2, '0'), String(d.getDate()).padStart(2, '0')].join('-');
+                          d.setDate(d.getDate() - 6 + idx);
+                          const ds = [
+                            d.getFullYear(),
+                            String(d.getMonth() + 1).padStart(2, '0'),
+                            String(d.getDate()).padStart(2, '0')
+                          ].join('-');
                           return { date: ds.slice(-5).replace('-', '.'), mins: selectedStudent?.dailyUsage?.[ds] || 0 };
-                        })}>
-                          <XAxis dataKey="date" stroke="#ffffff40" fontSize={10} tickLine={false} axisLine={false} />
-                          <Tooltip cursor={{fill: '#ffffff10'}} contentStyle={{backgroundColor: '#1a1a1a', border: '1px solid #333', borderRadius: '8px', color: '#fff'}} itemStyle={{color: '#FEC204'}} labelStyle={{color: '#888'}} />
-                          <Bar dataKey="mins" name="Daqiqa" fill="#FEC204" radius={[4, 4, 0, 0]} />
-                        </BarChart>
-                      </ResponsiveContainer>
+                        })}
+                      >
+                        <XAxis dataKey="date" stroke="#ffffff40" fontSize={10} tickLine={false} axisLine={false} />
+                        <Tooltip
+                          cursor={{ fill: '#ffffff10' }}
+                          contentStyle={{
+                            backgroundColor: '#141417',
+                            border: '1px solid rgba(255,255,255,0.1)',
+                            borderRadius: '10px',
+                            color: '#fff'
+                          }}
+                          itemStyle={{ color: '#FEC204' }}
+                          labelStyle={{ color: '#888' }}
+                        />
+                        <Bar dataKey="mins" name="Daqiqa" fill="#FEC204" radius={[4, 4, 0, 0]} />
+                      </BarChart>
+                    </ResponsiveContainer>
                   </div>
                 </div>
 
                 <div>
-                  <h4 className="text-[11px] uppercase tracking-widest font-bold text-white/40 mb-3">Oxirgi Faollik</h4>
-                  <div className="glass-panel p-4">
-                    <p className="text-[14px] text-white">
-                      {selectedStudent.lastActive ? formatDateTimeUz(selectedStudent.lastActive) : "Tizimga kirmagan"}
+                  <h4 className="text-[11px] uppercase tracking-wider font-bold text-white/45 mb-2">
+                    Oxirgi Faollik
+                  </h4>
+                  <div className="bg-[#141417] border border-white/[0.08] rounded-2xl p-4">
+                    <p className="text-sm font-medium text-white tabular-nums">
+                      {selectedStudent.lastActive ? formatDateTimeUz(selectedStudent.lastActive) : 'Tizimga kirmagan'}
                     </p>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 gap-3 tabular-nums">
+                  <div className="bg-[#141417] border border-white/[0.08] rounded-2xl p-4">
+                    <p className="text-[11px] text-white/45 font-bold uppercase">Davomatlar</p>
+                    <p className="text-xl font-extrabold text-white mt-1">{studentAttendance.length}</p>
+                  </div>
+                  <div className="bg-[#141417] border border-white/[0.08] rounded-2xl p-4">
+                    <p className="text-[11px] text-white/45 font-bold uppercase">To&apos;lovlar</p>
+                    <p className="text-xl font-extrabold text-[#FEC204] mt-1">{studentPayments.length}</p>
                   </div>
                 </div>
               </div>
 
-              <div className="mt-auto pt-6 pb-4">
-                <button onClick={(e) => { setSelectedStudent(null); openEdit(e, selectedStudent); }} className="w-full glass-panel py-3 flex items-center justify-center gap-2 font-bold text-white/70 hover:text-white hover:bg-white/5 transition-colors">
-                  <Edit2 size={16} /> Profildan Tahrirlash
+              <div className="mt-auto pt-6">
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    setSelectedStudent(null);
+                    openEdit(e, selectedStudent);
+                  }}
+                  className="w-full h-11 bg-white/[0.06] hover:bg-white/[0.12] border border-white/[0.08] rounded-xl flex items-center justify-center gap-2 font-bold text-sm text-white transition-colors"
+                >
+                  <Edit2 size={15} /> Profildan Tahrirlash
                 </button>
               </div>
             </motion.div>
@@ -524,49 +769,72 @@ export default function AdminStudents() {
       </AnimatePresence>
 
       {isGroupAssignModalOpen && groupAssignStudent && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm sm:absolute">
-          <div className="glass-panel w-full max-w-sm p-6 bg-[#1a1a1a]/95 relative overflow-hidden">
-            <h2 className="text-[18px] font-black text-white mb-2">Guruhlarga biriktirish</h2>
-            <p className="text-[13px] text-white/50 mb-4">{groupAssignStudent.fullName} uchun guruhlarni tanlang</p>
-            
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+          <div className="bg-[#141417] border border-white/10 rounded-2xl w-full max-w-sm p-6 relative overflow-hidden shadow-2xl">
+            <h2 className="text-lg font-bold text-white mb-1">Guruhlarga biriktirish</h2>
+            <p className="text-xs text-white/50 mb-4">{groupAssignStudent.fullName} uchun guruhlarni tanlang</p>
+
             <form onSubmit={handleGroupAssignSave}>
-              <div className="space-y-2 max-h-[40vh] overflow-y-auto pr-2 custom-scrollbar">
+              <div className="space-y-2 max-h-[42vh] overflow-y-auto pr-1 custom-scrollbar">
                 {groups.length === 0 ? (
-                  <p className="text-[13px] text-white/40 italic">Guruhlar mavjud emas</p>
+                  <p className="text-xs text-white/40 italic">Guruhlar mavjud emas</p>
                 ) : (
-                  groups.map(g => {
+                  groups.map((g) => {
                     const isSelected = selectedGroupIds.includes(g.id);
                     return (
-                      <div 
-                        key={g.id} 
+                      <div
+                        key={g.id}
                         onClick={() => {
-                          setSelectedGroupIds(prev => 
-                            prev.includes(g.id) ? prev.filter(id => id !== g.id) : [...prev, g.id]
+                          setSelectedGroupIds((prev) =>
+                            prev.includes(g.id) ? prev.filter((id) => id !== g.id) : [...prev, g.id]
                           );
                         }}
-                        className={`p-3 rounded-[12px] border cursor-pointer flex items-center justify-between transition-colors ${isSelected ? 'bg-[#FEC204]/10 border-[#FEC204]/30' : 'bg-white/5 border-white/10 hover:bg-white/10'}`}
+                        className={`p-3 rounded-xl border cursor-pointer flex items-center justify-between transition-colors ${
+                          isSelected
+                            ? 'bg-[#FEC204]/10 border-[#FEC204]/35'
+                            : 'bg-black/35 border-white/10 hover:bg-white/[0.04]'
+                        }`}
                       >
                         <div>
-                          <p className={`text-[14px] font-bold ${isSelected ? 'text-[#FEC204]' : 'text-white'}`}>{g.name || 'Nomsiz guruh'}</p>
-                          <p className="text-[11px] text-white/40">{g.subject}</p>
+                          <p className={`text-sm font-bold ${isSelected ? 'text-[#FEC204]' : 'text-white'}`}>
+                            {g.name || 'Nomsiz guruh'}
+                          </p>
+                          <p className="text-[11px] text-white/45">{g.subject}</p>
                         </div>
-                        <div className={`w-5 h-5 rounded-md border flex items-center justify-center ${isSelected ? 'bg-[#FEC204] border-[#FEC204]' : 'border-white/20'}`}>
-                          {isSelected && <CheckCircle2 size={12} className="text-black" />}
+                        <div
+                          className={`w-5 h-5 rounded-md border flex items-center justify-center ${
+                            isSelected ? 'bg-[#FEC204] border-[#FEC204]' : 'border-white/25'
+                          }`}
+                        >
+                          {isSelected && <CheckCircle2 size={12} className="text-[#09090b]" />}
                         </div>
                       </div>
-                    )
+                    );
                   })
                 )}
               </div>
-              <div className="flex gap-3 pt-2 mt-4 border-t border-white/10">
-                <button type="button" onClick={() => {setIsGroupAssignModalOpen(false); setGroupAssignStudent(null);}} className="flex-1 py-3 rounded-xl border border-[color:var(--glass-border)] text-sm font-medium hover:bg-white/5">Bekor qilish</button>
-                <button type="submit" className="flex-1 bg-[#FEC204] text-black rounded-xl py-3 text-sm font-bold active:scale-95 transition-transform">Saqlash</button>
+              <div className="flex gap-3 pt-4 mt-4 border-t border-white/[0.08]">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIsGroupAssignModalOpen(false);
+                    setGroupAssignStudent(null);
+                  }}
+                  className="flex-1 h-11 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] text-sm font-bold text-white/75"
+                >
+                  Bekor qilish
+                </button>
+                <button
+                  type="submit"
+                  className="flex-1 h-11 bg-[#FEC204] hover:bg-[#eab308] text-[#09090b] rounded-xl text-sm font-bold"
+                >
+                  Saqlash
+                </button>
               </div>
             </form>
           </div>
         </div>
       )}
-
     </div>
   );
 }

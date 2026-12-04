@@ -34,9 +34,8 @@ export default function StudentAttendance() {
   const monthName = ['Yanvar', 'Fevral', 'Mart', 'Aprel', 'May', 'Iyun', 'Iyul', 'Avgust', 'Sentyabr', 'Oktyabr', 'Noyabr', 'Dekabr'][currentDate.getMonth()];
   const year = currentDate.getFullYear();
   const daysInMonth = new Date(year, currentDate.getMonth() + 1, 0).getDate();
-  const firstDayOfMonth = new Date(year, currentDate.getMonth(), 1).getDay(); // 0 is Sunday, 1 is Monday...
+  const firstDayOfMonth = new Date(year, currentDate.getMonth(), 1).getDay();
 
-  // Adjust for Monday start (0=Monday, 6=Sunday)
   let startOffset = firstDayOfMonth - 1;
   if (startOffset < 0) startOffset = 6;
 
@@ -53,106 +52,111 @@ export default function StudentAttendance() {
   const days = Array.from({ length: daysInMonth }, (_, i) => i + 1);
 
   return (
-    <div className="space-y-5 pb-6">
-      <div className="flex items-center justify-between px-1">
-        <h1 className="text-[20px] font-black text-white tracking-[-0.5px]">Davomat</h1>
-        <div className="flex items-center gap-2">
-          <button onClick={prevMonth} className="p-1 rounded-full bg-white/5 border border-white/10 hover:bg-white/10"><ChevronLeft size={16} className="text-white" /></button>
-          <span className="badge-gold w-24 text-center capitalize">{monthName}, {year}</span>
-          <button onClick={nextMonth} className="p-1 rounded-full bg-white/5 border border-white/10 hover:bg-white/10"><ChevronRight size={16} className="text-white" /></button>
+    <div className="space-y-6 pb-6">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="space-y-1">
+          <h1 className="text-2xl font-bold text-white tracking-tight">Davomat</h1>
+          <p className="text-xs font-medium text-white/45">Oylik dars qatnashuvi hisoboti</p>
+        </div>
+        <div className="flex items-center gap-1.5 bg-[#141417] border border-white/[0.08] p-1 rounded-xl">
+          <button onClick={prevMonth} className="w-8 h-8 rounded-lg hover:bg-white/[0.06] flex items-center justify-center transition-colors">
+            <ChevronLeft size={16} className="text-white" />
+          </button>
+          <span className="px-2.5 text-xs font-semibold text-[#FEC204] tabular-nums min-w-[105px] text-center">{monthName}, {year}</span>
+          <button onClick={nextMonth} className="w-8 h-8 rounded-lg hover:bg-white/[0.06] flex items-center justify-center transition-colors">
+            <ChevronRight size={16} className="text-white" />
+          </button>
         </div>
       </div>
 
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-5">
-        <div className="glass-panel p-4 md:p-5 flex items-center gap-3 md:gap-4 hover:scale-[1.02] transition-transform">
-          <div className="w-10 h-10 md:w-12 md:h-12 rounded-[10px] md:rounded-xl bg-[#22c55e]/10 border border-[#22c55e]/30 flex items-center justify-center text-[#22c55e] font-black text-[16px] md:text-[20px]">{presentCount}</div>
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div className="bg-[#141417] border border-white/[0.08] rounded-2xl p-5 flex items-center gap-4">
+          <div className="w-12 h-12 rounded-xl bg-emerald-500/10 border border-emerald-500/25 flex items-center justify-center text-emerald-400 font-bold text-xl tabular-nums shrink-0">
+            {presentCount}
+          </div>
           <div>
-            <p className="text-[10px] md:text-[11px] uppercase font-bold text-white/40 tracking-[1px]">Keldi</p>
-            <p className="text-[15px] md:text-[18px] font-black text-white tracking-[-0.5px]">Kunlar</p>
+            <p className="text-xs font-semibold text-white/45">Kelgan kunlar</p>
+            <p className="text-base font-bold text-white mt-0.5">Qatnashdi</p>
           </div>
         </div>
-        
-        <div className="glass-panel p-4 md:p-5 flex items-center gap-3 md:gap-4 hover:scale-[1.02] transition-transform">
-          <div className="w-10 h-10 md:w-12 md:h-12 rounded-[10px] md:rounded-xl bg-[rgba(239,68,68,0.1)] border border-[rgba(239,68,68,0.2)] flex items-center justify-center text-red-500 font-black text-[16px] md:text-[20px]">{absentCount}</div>
+
+        <div className="bg-[#141417] border border-white/[0.08] rounded-2xl p-5 flex items-center gap-4">
+          <div className="w-12 h-12 rounded-xl bg-red-500/10 border border-red-500/25 flex items-center justify-center text-red-400 font-bold text-xl tabular-nums shrink-0">
+            {absentCount}
+          </div>
           <div>
-            <p className="text-[10px] md:text-[11px] uppercase font-bold text-white/40 tracking-[1px]">Kelmadi</p>
-            <p className="text-[15px] md:text-[18px] font-black text-white tracking-[-0.5px]">Kunlar</p>
+            <p className="text-xs font-semibold text-white/45">Kelmagan kunlar</p>
+            <p className="text-base font-bold text-white mt-0.5">Qoldirdi</p>
+          </div>
+        </div>
+
+        <div className="bg-[#141417] border border-white/[0.08] rounded-2xl p-5 flex flex-col justify-center">
+          <div className="flex justify-between items-baseline mb-2.5">
+            <p className="text-xs font-semibold text-white/45">O'rtacha ko'rsatkich</p>
+            <p className="text-2xl font-bold text-white tabular-nums leading-none">
+              {presentCount + absentCount === 0 ? 0 : attendanceRate}%
+            </p>
+          </div>
+          <div className="w-full h-2 bg-white/[0.08] rounded-full overflow-hidden">
+            <div className="bg-emerald-500 h-full rounded-full transition-all duration-300" style={{ width: `${presentCount + absentCount === 0 ? 0 : attendanceRate}%` }} />
           </div>
         </div>
       </div>
 
-      <div className="glass-panel p-4 md:p-6 border-l-4 border-[#FEC204] hover:scale-[1.01] transition-transform">
-        <div className="flex justify-between items-end mb-2 md:mb-3">
-          <p className="text-[11px] md:text-[13px] uppercase tracking-[2px] font-bold text-white/40">O'rtacha ko'rsatkich</p>
-          <p className="text-[28px] md:text-[36px] font-[900] tracking-[-1px] text-white leading-none">{presentCount + absentCount === 0 ? 0 : attendanceRate}%</p>
-        </div>
-        <div className="w-full h-[6px] md:h-[8px] bg-white/10 rounded-full overflow-hidden mt-3 md:mt-4">
-          <div className="bg-[#22c55e] h-full" style={{ width: `${presentCount + absentCount === 0 ? 0 : attendanceRate}%` }}></div>
-        </div>
-      </div>
-
-      <div>
-        <div className="flex items-center justify-between mb-3 px-1 mt-2">
-          <h2 className="text-[12px] text-white font-bold uppercase tracking-[1px]">Oylik hisobot</h2>
+      <div className="bg-[#141417] border border-white/[0.08] rounded-2xl p-5">
+        <div className="flex items-center justify-between mb-4">
+          <h2 className="text-sm font-bold text-white">Oylik kalendar</h2>
           <CalendarIcon size={16} className="text-white/40" />
         </div>
-        
-        <div className="glass-panel p-4">
-          <div className="grid grid-cols-7 gap-2 mb-2">
-            {['Du', 'Se', 'Ch', 'Pa', 'Ju', 'Sh', 'Ya'].map(d => (
-              <div key={d} className="text-center text-[10px] font-bold text-white/40 mb-1">
-                {d}
+
+        <div className="grid grid-cols-7 gap-2 mb-2">
+          {['Du', 'Se', 'Ch', 'Pa', 'Ju', 'Sh', 'Ya'].map(d => (
+            <div key={d} className="text-center text-xs font-semibold text-white/40 py-1">
+              {d}
+            </div>
+          ))}
+        </div>
+
+        <div className="grid grid-cols-7 gap-2 tabular-nums">
+          {Array.from({ length: startOffset }).map((_, i) => (
+            <div key={`empty-${i}`} className="aspect-square" />
+          ))}
+          {days.map(day => {
+            const dayStr = String(day).padStart(2, '0');
+            const monthStr = String(currentDate.getMonth() + 1).padStart(2, '0');
+            const dateString = `${year}-${monthStr}-${dayStr}`;
+
+            const dayAttendance = currentMonthAttendance.find(a => a.date === dateString);
+            const status = dayAttendance ? dayAttendance.status : 'empty';
+
+            let style = 'bg-black/30 border-white/[0.06] text-white/40';
+            if (status === 'present') style = 'bg-emerald-500/10 border-emerald-500/30 text-emerald-400';
+            else if (status === 'absent') style = 'bg-red-500/10 border-red-500/25 text-red-400';
+            else if (status === 'excused') style = 'bg-amber-500/10 border-amber-500/25 text-amber-400';
+
+            return (
+              <div key={day} className={`aspect-square flex items-center justify-center rounded-xl border font-semibold text-sm ${style}`}>
+                {day}
               </div>
-            ))}
-          </div>
-          
-          <div className="grid grid-cols-7 gap-[6px]">
-            {/* Empty starts */}
-            {Array.from({ length: startOffset }).map((_, i) => (
-              <div key={`empty-${i}`} className="aspect-square"></div>
-            ))}
-            {days.map(day => {
-              const dayStr = String(day).padStart(2, '0');
-              const monthStr = String(currentDate.getMonth() + 1).padStart(2, '0');
-              const dateString = `${year}-${monthStr}-${dayStr}`;
-              
-              const dayAttendance = currentMonthAttendance.find(a => a.date === dateString);
-              let status = 'empty';
-              if (dayAttendance) {
-                status = dayAttendance.status;
-              }
-              
-              let style = "bg-white/5 border-white/5 text-white/40"; // default styling for empty days
-              if (status === 'present') style = "bg-[#22c55e]/10 border-[#22c55e]/30 text-[#22c55e]";
-              else if (status === 'absent') style = "bg-[rgba(239,68,68,0.1)] border-[rgba(239,68,68,0.2)] text-red-500";
-              else if (status === 'excused') style = "bg-[rgba(234,179,8,0.1)] border-[rgba(234,179,8,0.2)] text-yellow-500";
+            );
+          })}
+        </div>
 
-              return (
-                <div key={day} className={`aspect-square flex flex-col items-center justify-center rounded-[8px] border font-bold text-[13px] ${style}`}>
-                  {day}
-                </div>
-              );
-            })}
+        <div className="flex flex-wrap justify-center gap-4 pt-5 mt-5 border-t border-white/[0.06]">
+          <div className="flex items-center gap-2">
+            <span className="w-3 h-3 rounded bg-emerald-500/20 border border-emerald-500/40" />
+            <span className="text-xs font-medium text-white/65">Keldi</span>
+          </div>
+          <div className="flex items-center gap-2">
+            <span className="w-3 h-3 rounded bg-red-500/20 border border-red-500/40" />
+            <span className="text-xs font-medium text-white/65">Kelmadi</span>
+          </div>
+          <div className="flex items-center gap-2">
+            <span className="w-3 h-3 rounded bg-amber-500/20 border border-amber-500/40" />
+            <span className="text-xs font-medium text-white/65">Sababli</span>
           </div>
         </div>
       </div>
-
-      {/* Legend */}
-      <div className="flex justify-center gap-4 py-2">
-        <div className="flex items-center gap-1.5 border border-white/10 bg-[color:var(--bg-color)] px-3 py-1.5 rounded-full shadow-sm">
-          <div className="w-3 h-3 rounded-md bg-[rgba(254,194,4,0.2)] border border-[rgba(254,194,4,0.4)]"></div>
-          <span className="text-[10px] font-bold text-white/70">Keldi</span>
-        </div>
-        <div className="flex items-center gap-1.5 border border-white/10 bg-[color:var(--bg-color)] px-3 py-1.5 rounded-full shadow-sm">
-          <div className="w-3 h-3 rounded-md bg-[rgba(239,68,68,0.15)] border border-[rgba(239,68,68,0.3)]"></div>
-          <span className="text-[10px] font-bold text-white/70">Kelmadi</span>
-        </div>
-        <div className="flex items-center gap-1.5 border border-white/10 bg-[color:var(--bg-color)] px-3 py-1.5 rounded-full shadow-sm">
-          <div className="w-3 h-3 rounded-md bg-[rgba(234,179,8,0.15)] border border-[rgba(234,179,8,0.3)]"></div>
-          <span className="text-[10px] font-bold text-white/70">Sababli</span>
-        </div>
-      </div>
-
     </div>
   );
 }

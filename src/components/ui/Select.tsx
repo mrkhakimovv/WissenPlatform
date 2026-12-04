@@ -9,23 +9,23 @@ interface SelectProps extends React.SelectHTMLAttributes<HTMLSelectElement> {
 export const Select = React.forwardRef<HTMLSelectElement, SelectProps>(
   ({ className, label, options, ...props }, ref) => {
     return (
-      <div className="space-y-1">
+      <div className="space-y-1.5">
         {label && (
-          <label className="text-[11px] text-[color:var(--theme-text-primary)]/50 px-1 uppercase tracking-wider font-bold block">
+          <label className="text-[12px] text-white/65 font-semibold block">
             {label}
           </label>
         )}
         <select
           ref={ref}
           className={cn(
-            'w-full glass-panel p-3 outline-none focus:border-[#FEC204]/50 text-sm text-[color:var(--theme-text-primary)] appearance-none transition-colors',
+            'w-full bg-black/40 border border-white/10 rounded-xl px-3.5 h-11 outline-none focus:border-[#FEC204]/60 text-[13.5px] text-white appearance-none transition-colors',
             className
           )}
           style={{ colorScheme: "dark" }}
           {...props}
         >
           {options.map((opt) => (
-            <option key={opt.value} value={opt.value} className="bg-[#1a1a1a]">
+            <option key={opt.value} value={opt.value} className="bg-[#141417]">
               {opt.label}
             </option>
           ))}

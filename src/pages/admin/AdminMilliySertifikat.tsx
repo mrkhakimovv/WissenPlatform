@@ -371,230 +371,314 @@ export default function AdminMilliySertifikat() {
   };
 
   return (
-    <div className="p-4 md:p-6 lg:p-8 space-y-8">
-      <div className="flex flex-wrap gap-2 bg-[#1a1a1a] p-1 rounded-xl w-fit border border-white/5">
-        <button
-          onClick={() => { setActiveTab('exams'); setSearchQuery(''); }}
-          className={`px-6 py-2.5 rounded-lg text-sm font-bold transition-colors ${activeTab === 'exams' ? 'bg-[#FEC204] text-black' : 'text-white/60 hover:text-white'}`}
-        >
-          Faol Imtihonlar
-        </button>
-        <button
-          onClick={() => { setActiveTab('tests'); setSearchQuery(''); }}
-          className={`px-6 py-2.5 rounded-lg text-sm font-bold transition-colors ${activeTab === 'tests' ? 'bg-[#FEC204] text-black' : 'text-white/60 hover:text-white'}`}
-        >
-          Milliy Sertifikat Testlari
-        </button>
+    <div className="space-y-6 pb-8">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div className="inline-flex bg-[#141417] p-1 rounded-xl border border-white/[0.08] w-fit">
+          <button
+            type="button"
+            onClick={() => { setActiveTab('exams'); setSearchQuery(''); }}
+            className={`px-5 py-2 rounded-lg text-xs md:text-sm font-bold transition-all whitespace-nowrap ${
+              activeTab === 'exams'
+                ? 'bg-[#FEC204] text-[#09090b] shadow-[0_2px_10px_rgba(254,194,4,0.2)]'
+                : 'text-white/60 hover:text-white'
+            }`}
+          >
+            Faol Imtihonlar
+          </button>
+          <button
+            type="button"
+            onClick={() => { setActiveTab('tests'); setSearchQuery(''); }}
+            className={`px-5 py-2 rounded-lg text-xs md:text-sm font-bold transition-all whitespace-nowrap ${
+              activeTab === 'tests'
+                ? 'bg-[#FEC204] text-[#09090b] shadow-[0_2px_10px_rgba(254,194,4,0.2)]'
+                : 'text-white/60 hover:text-white'
+            }`}
+          >
+            Milliy Sertifikat Testlari
+          </button>
+        </div>
+
+        {activeTab === 'tests' && (
+          <button
+            type="button"
+            onClick={handleCreateTest}
+            className="w-full md:w-auto px-5 py-2.5 rounded-xl bg-[#FEC204] hover:bg-[#eab308] text-[#09090b] font-bold text-sm transition-all shadow-[0_6px_20px_rgba(254,194,4,0.2)] whitespace-nowrap"
+          >
+            + Yangi Test Yaratish
+          </button>
+        )}
       </div>
 
       {activeTab === 'tests' && (
-      <div>
-        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
-          <div className="flex-1 w-full">
-            <h2 className="text-2xl font-bold text-white flex items-center gap-2 mb-2">
-              <Award className="text-[#FEC204]" /> Milliy Sertifikat Testlari (Rasch)
-            </h2>
-            <div className="flex flex-col sm:flex-row gap-4 items-start sm:items-center w-full">
-               <div className="relative flex-1 w-full">
-                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-white/40" size={18} />
-                 <input
-                   type="text"
-                   placeholder="Testlarni izlash..."
-                   value={searchQuery}
-                   onChange={e => setSearchQuery(e.target.value)}
-                   className="w-full bg-white/5 border border-white/10 rounded-xl pl-10 pr-4 py-2.5 text-white text-sm focus:outline-none focus:border-[#FEC204]"
-                 />
-               </div>
-               <button onClick={handleCreateTest} className="w-full sm:w-auto px-4 py-2.5 rounded-lg bg-[#FEC204] text-black font-bold hover:opacity-90 transition-opacity whitespace-nowrap">
-                 + Yangi Test Yaratish
-               </button>
+        <div className="space-y-5">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 className="text-lg md:text-xl font-bold text-white flex items-center gap-2">
+                <Award className="text-[#FEC204]" size={20} />
+                <span>Milliy Sertifikat Testlari (Rasch)</span>
+              </h2>
+              <p className="text-xs text-white/45 mt-0.5 tabular-nums">
+                Jami {tests.length} ta shablon test mavjud
+              </p>
+            </div>
+            <div className="relative w-full sm:w-80">
+              <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 text-white/40" size={16} />
+              <input
+                type="text"
+                placeholder="Testlarni izlash..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="w-full bg-[#141417] border border-white/10 rounded-xl pl-10 pr-4 h-11 text-white text-sm placeholder:text-white/35 focus:outline-none focus:border-[#FEC204]/60 transition-colors"
+              />
             </div>
           </div>
-        </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          {tests.filter(t => t.title.toLowerCase().includes(searchQuery.toLowerCase())).length === 0 ? (
-            <div className="col-span-full glass-panel p-8 text-center text-white/50 rounded-2xl">
-              Hozircha testlar yo'q
-            </div>
-          ) : (
-            tests.filter(t => t.title.toLowerCase().includes(searchQuery.toLowerCase())).map(test => (
-              <div key={test.id} className="glass-panel p-5 rounded-2xl border border-white/10 flex flex-col h-full">
-                <div className="flex-1">
-                  <div className="flex items-start justify-between gap-2 mb-1">
-                    <h3 className="font-bold text-white text-lg">{test.title}</h3>
-                    {test.isSpecialMode ? (
-                      <span className="px-2 py-0.5 bg-[#FEC204]/20 text-[#FEC204] border border-[#FEC204]/30 text-xs font-bold rounded-lg shrink-0">
-                        Maxsus
-                      </span>
-                    ) : test.isFastMode ? (
-                      <span className="px-2 py-0.5 bg-blue-500/20 text-blue-300 border border-blue-500/30 text-xs font-bold rounded-lg shrink-0">
-                        Tezkor
-                      </span>
-                    ) : (
-                      <span className="px-2 py-0.5 bg-green-500/20 text-green-300 border border-green-500/30 text-xs font-bold rounded-lg shrink-0">
-                        To'liq
-                      </span>
-                    )}
-                  </div>
-                  <div className="flex items-center justify-between gap-2 mb-4">
-                    <div className="flex flex-col gap-1 text-sm text-white/60">
-                      <span>45 ta savol (55 birlik)</span>
-                      <span>Yaratildi: {new Date(test.createdAt).toLocaleDateString()}</span>
-                    </div>
-
-                    {/* Testni yakunlash / Yakunlangan status tugmasi */}
-                    <div className="shrink-0">
-                      {(test.isEnded || test.isClosed || test.status === 'completed') ? (
-                        <div className="flex flex-col items-end gap-1">
-                          <span className="px-2.5 py-1 bg-rose-500/15 text-rose-400 border border-rose-500/30 text-xs font-bold rounded-lg flex items-center gap-1.5 shadow-sm shadow-rose-500/10">
-                            <Lock size={12} /> Yakunlangan
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            {tests.filter((t) => t.title.toLowerCase().includes(searchQuery.toLowerCase())).length === 0 ? (
+              <div className="col-span-full bg-[#141417] border border-white/[0.08] p-10 text-center text-white/45 rounded-2xl text-sm">
+                Hozircha testlar yo&apos;q
+              </div>
+            ) : (
+              tests
+                .filter((t) => t.title.toLowerCase().includes(searchQuery.toLowerCase()))
+                .map((test) => {
+                  const isEnded = Boolean(test.isEnded || test.isClosed || test.status === 'completed');
+                  return (
+                    <div
+                      key={test.id}
+                      className="bg-[#141417] hover:border-white/[0.16] p-5 rounded-2xl border border-white/[0.08] flex flex-col justify-between transition-colors"
+                    >
+                      <div className="space-y-3">
+                        <div className="flex items-start justify-between gap-2">
+                          <h3 className="font-bold text-white text-base leading-snug">{test.title}</h3>
+                          <span
+                            className={`text-[11px] font-bold whitespace-nowrap shrink-0 px-2 py-0.5 rounded-lg border ${
+                              test.isSpecialMode
+                                ? 'bg-[#FEC204]/12 text-[#FEC204] border-[#FEC204]/25'
+                                : test.isFastMode
+                                ? 'bg-sky-500/12 text-sky-300 border-sky-500/25'
+                                : 'bg-emerald-500/12 text-emerald-300 border-emerald-500/25'
+                            }`}
+                          >
+                            {test.isSpecialMode ? 'Maxsus' : test.isFastMode ? 'Tezkor' : "To'liq"}
                           </span>
+                        </div>
+
+                        <div className="flex items-center justify-between gap-3">
+                          <div className="text-xs text-white/50 space-y-1 tabular-nums">
+                            <p>45 ta savol · 55 birlik</p>
+                            <p>Yaratildi: {new Date(test.createdAt).toLocaleDateString('uz-UZ')}</p>
+                          </div>
+
+                          <div className="shrink-0">
+                            {isEnded ? (
+                              <div className="flex flex-col items-end gap-1">
+                                <span className="px-2.5 py-1 bg-rose-500/12 text-rose-400 border border-rose-500/25 text-[11px] font-bold rounded-lg inline-flex items-center gap-1">
+                                  <Lock size={11} /> Yakunlangan
+                                </span>
+                                <button
+                                  type="button"
+                                  onClick={() => handleToggleEndTest(test)}
+                                  className="text-[11px] text-white/45 hover:text-emerald-400 transition-colors inline-flex items-center gap-1 font-medium cursor-pointer"
+                                >
+                                  <PlayCircle size={11} /> Qayta ochish
+                                </button>
+                              </div>
+                            ) : (
+                              <button
+                                type="button"
+                                onClick={() => handleToggleEndTest(test)}
+                                className="px-3 py-1.5 bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 border border-rose-500/25 text-[11px] font-bold rounded-xl transition-all inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+                                title="Testni yakunlash (havolalar orqali javob qabul qilishni to'xtatish)"
+                              >
+                                <CheckCircle2 size={12} />
+                                <span>Yakunlash</span>
+                              </button>
+                            )}
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="mt-4 pt-3.5 border-t border-white/[0.06] space-y-2">
+                        <div className="flex gap-2">
                           <button
                             type="button"
-                            onClick={() => handleToggleEndTest(test)}
-                            className="text-[11px] text-white/40 hover:text-emerald-400 hover:underline transition-colors flex items-center gap-1 font-medium cursor-pointer"
-                            title="Testni qayta ochish (qabulni davom ettirish)"
+                            onClick={() => handleAssignClick(test)}
+                            className="flex-1 bg-white/[0.06] hover:bg-white/[0.12] text-white py-2 px-3 rounded-xl text-xs font-bold transition-colors whitespace-nowrap"
                           >
-                            <PlayCircle size={11} /> Qayta ochish
+                            Imtihon yaratish
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleEditTest(test)}
+                            aria-label="Tahrirlash"
+                            className="w-9 h-9 bg-white/[0.04] hover:bg-white/[0.1] text-white/75 hover:text-white rounded-xl transition-colors flex items-center justify-center shrink-0"
+                          >
+                            <Edit2 size={15} />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleDeleteTest(test.id)}
+                            aria-label="O'chirish"
+                            className="w-9 h-9 bg-white/[0.04] hover:bg-rose-500/15 text-white/60 hover:text-rose-400 rounded-xl transition-colors flex items-center justify-center shrink-0"
+                          >
+                            <Trash2 size={15} />
                           </button>
                         </div>
-                      ) : (
-                        <button
-                          type="button"
-                          onClick={() => handleToggleEndTest(test)}
-                          className="px-3 py-1.5 bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 hover:text-rose-300 border border-rose-500/30 hover:border-rose-500/50 text-xs font-bold rounded-xl transition-all flex items-center gap-1.5 shadow-sm active:scale-95 group cursor-pointer"
-                          title="Testni yakunlash (havolalar orqali javob qabul qilishni to'xtatish)"
-                        >
-                          <CheckCircle2 size={13} className="text-rose-400 group-hover:scale-110 transition-transform" />
-                          <span>Testni yakunlash</span>
-                        </button>
-                      )}
+
+                        {test.isSpecialMode && test.id && (
+                          <div className="flex gap-2">
+                            <button
+                              type="button"
+                              onClick={() => handleCopySpecialTestLink(test)}
+                              className="flex-1 bg-sky-500/10 hover:bg-sky-500/20 text-sky-400 py-2 px-3 rounded-xl text-xs font-bold transition-colors flex items-center justify-center gap-1.5 border border-sky-500/20 whitespace-nowrap"
+                            >
+                              <Link2 size={13} /> Havola nusxalash
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setViewingSpecialResults({ id: test.id!, title: test.title })}
+                              className="bg-white/[0.06] hover:bg-white/[0.12] text-white py-2 px-3 rounded-xl text-xs font-bold transition-colors flex items-center justify-center gap-1.5 whitespace-nowrap"
+                            >
+                              <Award size={13} className="text-[#FEC204]" /> Natijalar
+                            </button>
+                          </div>
+                        )}
+                      </div>
                     </div>
-                  </div>
-                </div>
-                <div className="flex gap-2 mt-4 pt-4 border-t border-white/5">
-                  <button onClick={() => handleAssignClick(test)} className="flex-1 bg-white/10 hover:bg-white/20 text-white py-2 rounded-lg text-sm font-bold transition-colors">
-                    Imtihon yaratish
-                  </button>
-                  <button onClick={() => handleEditTest(test)} className="p-2 bg-white/5 hover:bg-white/10 text-white rounded-lg transition-colors">
-                    <Edit2 size={18} />
-                  </button>
-                  <button onClick={() => handleDeleteTest(test.id)} className="p-2 bg-white/5 hover:bg-red-500/20 text-white hover:text-red-500 rounded-lg transition-colors">
-                    <Trash2 size={18} />
-                  </button>
-                </div>
-                {test.isSpecialMode && test.id && (
-                  <div className="flex gap-2 mt-2 pt-2 border-t border-white/5">
-                    <button
-                      onClick={() => handleCopySpecialTestLink(test)}
-                      className="flex-1 bg-[#0088cc]/10 hover:bg-[#0088cc]/20 text-[#38bdf8] py-1.5 px-3 rounded-lg text-xs font-bold transition-colors flex items-center justify-center gap-1.5 border border-[#0088cc]/30"
-                      title="Havolani nusxalash"
-                    >
-                      <Link2 size={14} /> Havolani nusxalash
-                    </button>
-                    <button
-                      onClick={() => setViewingSpecialResults({ id: test.id!, title: test.title })}
-                      className="bg-white/10 hover:bg-white/20 text-white py-1.5 px-3 rounded-lg text-xs font-bold transition-colors flex items-center justify-center gap-1.5"
-                      title="Natijalarni ko'rish"
-                    >
-                      <Award size={14} /> Natijalar
-                    </button>
-                  </div>
-                )}
-              </div>
-            ))
-          )}
+                  );
+                })
+            )}
+          </div>
         </div>
-      </div>
       )}
 
       {activeTab === 'exams' && (
-      <div>
-        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
-          <div className="flex-1 w-full">
-            <h2 className="text-2xl font-bold text-white flex items-center gap-2 mb-2">
-              <BarChart2 className="text-blue-400" /> Faol va Yakunlangan Sertifikat Imtihonlari
-            </h2>
-            <div className="flex flex-col sm:flex-row gap-4 items-start sm:items-center w-full">
-               <div className="relative flex-1 w-full">
-                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-white/40" size={18} />
-                 <input
-                   type="text"
-                   placeholder="Imtihonlarni izlash..."
-                   value={searchQuery}
-                   onChange={e => setSearchQuery(e.target.value)}
-                   className="w-full bg-white/5 border border-white/10 rounded-xl pl-10 pr-4 py-2.5 text-white text-sm focus:outline-none focus:border-[#FEC204]"
-                 />
-               </div>
+        <div className="space-y-5">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 className="text-lg md:text-xl font-bold text-white flex items-center gap-2">
+                <BarChart2 className="text-[#FEC204]" size={20} />
+                <span>Faol va Yakunlangan Sertifikat Imtihonlari</span>
+              </h2>
+              <p className="text-xs text-white/45 mt-0.5 tabular-nums">
+                Jami {exams.length} ta sertifikat imtihoni
+              </p>
+            </div>
+            <div className="relative w-full sm:w-80">
+              <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 text-white/40" size={16} />
+              <input
+                type="text"
+                placeholder="Imtihonlarni izlash..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="w-full bg-[#141417] border border-white/10 rounded-xl pl-10 pr-4 h-11 text-white text-sm placeholder:text-white/35 focus:outline-none focus:border-[#FEC204]/60 transition-colors"
+              />
             </div>
           </div>
-        </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-          {exams.filter(e => e.title.toLowerCase().includes(searchQuery.toLowerCase())).length === 0 ? (
-             <div className="col-span-full glass-panel p-8 text-center text-white/50 rounded-2xl">
-                Imtihonlar yo'q
-             </div>
-          ) : (
-             exams.filter(e => e.title.toLowerCase().includes(searchQuery.toLowerCase())).map(exam => {
-               const examTest = tests.find(t => t.id === exam.testId);
-               return (
-                 <div key={exam.id} className="glass-panel p-5 rounded-2xl border border-white/10 flex flex-col justify-between">
-                   <div>
-                     <div className="flex justify-between items-start mb-2">
-                       <div>
-                         <h3 className="font-bold text-white text-lg">{exam.title}</h3>
-                         <p className="text-[#FEC204] text-sm font-bold">{exam.subject}</p>
-                       </div>
-                       {exam.status === 'ended' ? (
-                         <span className="px-2 py-1 bg-green-500/20 text-green-400 rounded text-xs font-bold">Yakunlangan</span>
-                       ) : (
-                         <span className="px-2 py-1 bg-[#FEC204]/20 text-[#FEC204] rounded text-xs font-bold">Faol</span>
-                       )}
-                     </div>
-                     <div className="text-sm text-white/60 space-y-1 my-3">
-                       <p>Guruhlar: {exam.groupIds?.length || 0} ta guruhga biriktirilgan</p>
-                       <p>Sana: {exam.date} {exam.startTime}</p>
-                       <p>Davomiyligi: {exam.duration} daqiqa</p>
-                       {exam.syntheticEnabled && (exam.syntheticCount || 0) > 0 && (
-                         <p className="text-[#FEC204]/80">+ {(exam.syntheticCount || 0).toLocaleString()} tayanch o'quvchi</p>
-                       )}
-                       {exam.status === 'ended' && exam.raschReport?.stats && (
-                         <p className="text-green-400/80">
-                           Baholandi: {exam.raschReport.stats.n} real
-                           {exam.raschReport.stats.referenceN ? ` + ${exam.raschReport.stats.referenceN.toLocaleString()} tayanch` : ''}
-                         </p>
-                       )}
-                     </div>
-                   </div>
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            {exams.filter((e) => e.title.toLowerCase().includes(searchQuery.toLowerCase())).length === 0 ? (
+              <div className="col-span-full bg-[#141417] border border-white/[0.08] p-10 text-center text-white/45 rounded-2xl text-sm">
+                Imtihonlar yo&apos;q
+              </div>
+            ) : (
+              exams
+                .filter((e) => e.title.toLowerCase().includes(searchQuery.toLowerCase()))
+                .map((exam) => (
+                  <div
+                    key={exam.id}
+                    className="bg-[#141417] hover:border-white/[0.16] p-5 rounded-2xl border border-white/[0.08] flex flex-col justify-between transition-colors"
+                  >
+                    <div>
+                      <div className="flex justify-between items-start gap-3 mb-2">
+                        <div className="min-w-0">
+                          <h3 className="font-bold text-white text-base md:text-lg leading-snug">
+                            {exam.title}
+                          </h3>
+                          <p className="text-[#FEC204] text-xs font-bold mt-0.5">{exam.subject}</p>
+                        </div>
+                        {exam.status === 'ended' ? (
+                          <span className="px-2.5 py-1 bg-emerald-500/12 text-emerald-400 border border-emerald-500/25 rounded-lg text-[11px] font-bold shrink-0">
+                            Yakunlangan
+                          </span>
+                        ) : (
+                          <span className="px-2.5 py-1 bg-[#FEC204]/12 text-[#FEC204] border border-[#FEC204]/25 rounded-lg text-[11px] font-bold shrink-0">
+                            Faol
+                          </span>
+                        )}
+                      </div>
 
-                   <div className="flex gap-2 mt-2 pt-4 border-t border-white/5">
-                     <button onClick={() => setViewingResultsFor(exam)} className="flex-1 bg-blue-500/20 hover:bg-blue-500/30 text-blue-400 py-2 rounded-lg text-sm font-bold transition-colors">
-                       Natijalar
-                     </button>
-                     {exam.status === 'ended' ? (
-                       <button onClick={() => handleReopenExam(exam)} className="px-3 bg-white/5 hover:bg-white/10 text-white/70 py-2 rounded-lg text-sm font-bold transition-colors">
-                         Qayta ochish
-                       </button>
-                     ) : (
-                       <button onClick={() => handleFinalizeExam(exam)} className="px-3 bg-green-500/20 hover:bg-green-500/30 text-green-400 py-2 rounded-lg text-sm font-bold transition-colors">
-                         Yakunlash
-                       </button>
-                     )}
-                     <button onClick={() => handleEditExam(exam)} className="p-2 bg-white/5 hover:bg-[#FEC204]/20 text-white hover:text-[#FEC204] rounded-lg transition-colors" title="Tahrirlash">
-                       <Edit2 size={18} />
-                     </button>
-                     <button onClick={() => handleDeleteExam(exam.id)} className="p-2 bg-white/5 hover:bg-red-500/20 text-white hover:text-red-500 rounded-lg transition-colors" title="O'chirish">
-                       <Trash2 size={18} />
-                     </button>
-                   </div>
-                 </div>
-               );
-             })
-          )}
+                      <div className="text-xs text-white/55 space-y-1.5 my-3 tabular-nums">
+                        <p>
+                          Guruhlar: <span className="text-white/80 font-medium">{exam.groupIds?.length || 0} ta guruhga biriktirilgan</span>
+                        </p>
+                        <p>
+                          Sana: <span className="text-white/80 font-medium">{exam.date} · {exam.startTime}</span> · Davomiyligi: {exam.duration} daq
+                        </p>
+                        {exam.syntheticEnabled && (exam.syntheticCount || 0) > 0 && (
+                          <p className="text-[#FEC204]/85 font-medium">
+                            + {(exam.syntheticCount || 0).toLocaleString()} tayanch o&apos;quvchi
+                          </p>
+                        )}
+                        {exam.status === 'ended' && exam.raschReport?.stats && (
+                          <p className="text-emerald-400/90 font-medium">
+                            Baholandi: {exam.raschReport.stats.n} real
+                            {exam.raschReport.stats.referenceN
+                              ? ` + ${exam.raschReport.stats.referenceN.toLocaleString()} tayanch`
+                              : ''}
+                          </p>
+                        )}
+                      </div>
+                    </div>
+
+                    <div className="flex gap-2 mt-2 pt-3.5 border-t border-white/[0.06]">
+                      <button
+                        type="button"
+                        onClick={() => setViewingResultsFor(exam)}
+                        className="flex-1 bg-white/[0.07] hover:bg-white/[0.14] text-white py-2 px-3 rounded-xl text-xs font-bold transition-colors whitespace-nowrap"
+                      >
+                        Natijalar
+                      </button>
+                      {exam.status === 'ended' ? (
+                        <button
+                          type="button"
+                          onClick={() => handleReopenExam(exam)}
+                          className="px-3.5 bg-white/[0.04] hover:bg-white/[0.1] text-white/75 hover:text-white py-2 rounded-xl text-xs font-bold transition-colors whitespace-nowrap"
+                        >
+                          Qayta ochish
+                        </button>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => handleFinalizeExam(exam)}
+                          className="px-3.5 bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-400 border border-emerald-500/25 py-2 rounded-xl text-xs font-bold transition-colors whitespace-nowrap"
+                        >
+                          Yakunlash
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => handleEditExam(exam)}
+                        className="w-9 h-9 bg-white/[0.04] hover:bg-[#FEC204]/15 text-white/75 hover:text-[#FEC204] rounded-xl transition-colors flex items-center justify-center shrink-0"
+                        title="Tahrirlash"
+                      >
+                        <Edit2 size={15} />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleDeleteExam(exam.id)}
+                        className="w-9 h-9 bg-white/[0.04] hover:bg-rose-500/15 text-white/60 hover:text-rose-400 rounded-xl transition-colors flex items-center justify-center shrink-0"
+                        title="O'chirish"
+                      >
+                        <Trash2 size={15} />
+                      </button>
+                    </div>
+                  </div>
+                ))
+            )}
+          </div>
         </div>
-      </div>
       )}
 
       {isBuilderOpen && editingTest && (
@@ -608,27 +692,55 @@ export default function AdminMilliySertifikat() {
       {viewingResultsFor && <AdminCertificateResults exam={viewingResultsFor} onClose={() => setViewingResultsFor(null)} />}
 
       {isCreationModeModalOpen && (
-        <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-          <div className="glass-panel rounded-2xl w-full max-w-md overflow-hidden animate-in fade-in zoom-in-95 duration-200">
+        <div className="fixed inset-0 bg-black/75 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+          <div className="bg-[#141417] border border-white/10 rounded-2xl w-full max-w-md overflow-hidden shadow-2xl">
             <div className="p-6">
-              <div className="flex justify-between items-center mb-6">
-                <h3 className="text-xl font-bold text-white">Test kiritish usuli</h3>
-                <button onClick={() => setIsCreationModeModalOpen(false)} className="text-white/50 hover:text-white">
-                  <X size={20} />
+              <div className="flex justify-between items-center mb-5">
+                <h3 className="text-lg font-bold text-white">Test kiritish usuli</h3>
+                <button
+                  type="button"
+                  onClick={() => setIsCreationModeModalOpen(false)}
+                  className="w-8 h-8 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] text-white/60 hover:text-white flex items-center justify-center transition-colors"
+                >
+                  <X size={16} />
                 </button>
               </div>
-              <div className="space-y-4">
-                <button onClick={() => handleStartCreation(false, false)} className="w-full text-left p-4 rounded-xl border border-white/10 hover:bg-white/5 transition-colors group relative overflow-hidden">
-                  <div className="font-bold text-white text-lg mb-1 group-hover:text-[#FEC204] transition-colors">To'liq (Savol + Javob)</div>
-                  <div className="text-sm text-white/50">Testning to'liq savol va javoblarini kiritish orqali haqiqiy onlayn test varaqasini yaratish.</div>
+              <div className="space-y-3">
+                <button
+                  type="button"
+                  onClick={() => handleStartCreation(false, false)}
+                  className="w-full text-left p-4 rounded-xl bg-black/30 border border-white/10 hover:border-[#FEC204]/40 hover:bg-white/[0.03] transition-all group"
+                >
+                  <div className="font-bold text-white text-sm mb-1 group-hover:text-[#FEC204] transition-colors">
+                    To&apos;liq (Savol + Javob)
+                  </div>
+                  <div className="text-xs text-white/50 leading-relaxed">
+                    Testning to&apos;liq savol va javoblarini kiritish orqali haqiqiy onlayn test varaqasini yaratish.
+                  </div>
                 </button>
-                <button onClick={() => handleStartCreation(true, false)} className="w-full text-left p-4 rounded-xl border border-white/10 hover:bg-white/5 transition-colors group relative overflow-hidden">
-                  <div className="font-bold text-white text-lg mb-1 group-hover:text-[#FEC204] transition-colors">Faqat javoblar (Tezkor)</div>
-                  <div className="text-sm text-white/50">Javoblar varaqasi shaklida faqat to'g'ri kalitlarni va matnlarni kiritish. O'quvchilar javoblarini tekshirish uchun.</div>
+                <button
+                  type="button"
+                  onClick={() => handleStartCreation(true, false)}
+                  className="w-full text-left p-4 rounded-xl bg-black/30 border border-white/10 hover:border-[#FEC204]/40 hover:bg-white/[0.03] transition-all group"
+                >
+                  <div className="font-bold text-white text-sm mb-1 group-hover:text-[#FEC204] transition-colors">
+                    Faqat javoblar (Tezkor)
+                  </div>
+                  <div className="text-xs text-white/50 leading-relaxed">
+                    Javoblar varaqasi shaklida faqat to&apos;g&apos;ri kalitlar va matnlarni kiritish.
+                  </div>
                 </button>
-                <button onClick={() => handleStartCreation(true, true)} className="w-full text-left p-4 rounded-xl border border-white/10 hover:bg-white/5 transition-colors group relative overflow-hidden">
-                  <div className="font-bold text-white text-lg mb-1 group-hover:text-[#FEC204] transition-colors">Maxsus</div>
-                  <div className="text-sm text-white/50">Maxsus test uchun javoblar varaqasi shaklida to'g'ri kalitlarni va javoblarni kiritish.</div>
+                <button
+                  type="button"
+                  onClick={() => handleStartCreation(true, true)}
+                  className="w-full text-left p-4 rounded-xl bg-black/30 border border-white/10 hover:border-[#FEC204]/40 hover:bg-white/[0.03] transition-all group"
+                >
+                  <div className="font-bold text-white text-sm mb-1 group-hover:text-[#FEC204] transition-colors">
+                    Maxsus
+                  </div>
+                  <div className="text-xs text-white/50 leading-relaxed">
+                    Telegram havolasi orqali tashqi va ichki o&apos;quvchilar uchun maxsus Rasch testi.
+                  </div>
                 </button>
               </div>
             </div>
@@ -638,71 +750,112 @@ export default function AdminMilliySertifikat() {
 
       {/* Edit Exam Modal */}
       {isEditExamModalOpen && editingExam && (
-        <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-          <div className="glass-panel rounded-2xl w-full max-w-md max-h-[90vh] overflow-y-auto animate-in fade-in zoom-in-95 duration-200">
+        <div className="fixed inset-0 bg-black/75 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+          <div className="bg-[#141417] border border-white/10 rounded-2xl w-full max-w-md max-h-[90vh] overflow-y-auto shadow-2xl">
             <div className="p-6">
-              <div className="flex justify-between items-center mb-6">
-                <h3 className="text-xl font-bold text-white">Imtihon sozlamalarini tahrirlash</h3>
-                <button onClick={() => setIsEditExamModalOpen(false)} className="text-white/50 hover:text-white">
-                  <X size={24} />
+              <div className="flex justify-between items-center mb-5">
+                <h3 className="text-lg font-bold text-white">Imtihon sozlamalari</h3>
+                <button
+                  type="button"
+                  onClick={() => setIsEditExamModalOpen(false)}
+                  className="w-8 h-8 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] text-white/60 hover:text-white flex items-center justify-center transition-colors"
+                >
+                  <X size={16} />
                 </button>
               </div>
               <form onSubmit={handleSaveExamEdit} className="space-y-4">
                 <div>
-                  <label className="text-sm font-bold text-white/70 block mb-1">Imtihon nomi</label>
-                  <input type="text" value={editExamForm.title} onChange={e => setEditExamForm({...editExamForm, title: e.target.value})} className="w-full glass-panel p-3 outline-none text-white focus:border-[#FEC204]/50 text-sm rounded-xl" required />
+                  <label className="text-xs font-bold text-white/60 block mb-1.5">Imtihon nomi</label>
+                  <input
+                    type="text"
+                    value={editExamForm.title}
+                    onChange={(e) => setEditExamForm({ ...editExamForm, title: e.target.value })}
+                    className="w-full bg-black/40 border border-white/10 px-3.5 h-11 outline-none text-white focus:border-[#FEC204]/60 text-sm rounded-xl"
+                    required
+                  />
                 </div>
                 <div>
-                  <label className="text-sm font-bold text-white/70 block mb-1">Fani (Subject)</label>
-                  <input type="text" value={editExamForm.subject} onChange={e => setEditExamForm({...editExamForm, subject: e.target.value})} className="w-full glass-panel p-3 outline-none text-white focus:border-[#FEC204]/50 text-sm rounded-xl" placeholder="Matematika" required />
+                  <label className="text-xs font-bold text-white/60 block mb-1.5">Fani (Subject)</label>
+                  <input
+                    type="text"
+                    value={editExamForm.subject}
+                    onChange={(e) => setEditExamForm({ ...editExamForm, subject: e.target.value })}
+                    className="w-full bg-black/40 border border-white/10 px-3.5 h-11 outline-none text-white focus:border-[#FEC204]/60 text-sm rounded-xl"
+                    placeholder="Matematika"
+                    required
+                  />
                 </div>
-                
-                <div className="grid grid-cols-2 gap-4">
+
+                <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="text-sm font-bold text-white/70 block mb-1">Sana</label>
-                    <input type="date" value={editExamForm.date} onChange={e => setEditExamForm({...editExamForm, date: e.target.value})} className="w-full glass-panel p-3 outline-none text-white focus:border-[#FEC204]/50 text-sm rounded-xl" required />
+                    <label className="text-xs font-bold text-white/60 block mb-1.5">Sana</label>
+                    <input
+                      type="date"
+                      value={editExamForm.date}
+                      onChange={(e) => setEditExamForm({ ...editExamForm, date: e.target.value })}
+                      className="w-full bg-black/40 border border-white/10 px-3.5 h-11 outline-none text-white focus:border-[#FEC204]/60 text-sm rounded-xl [color-scheme:dark]"
+                      required
+                    />
                   </div>
                   <div>
-                    <label className="text-sm font-bold text-white/70 block mb-1">Boshlanish vaqti</label>
-                    <input type="time" value={editExamForm.startTime} onChange={e => setEditExamForm({...editExamForm, startTime: e.target.value})} className="w-full glass-panel p-3 outline-none text-white focus:border-[#FEC204]/50 text-sm rounded-xl" required />
+                    <label className="text-xs font-bold text-white/60 block mb-1.5">Boshlanish vaqti</label>
+                    <input
+                      type="time"
+                      value={editExamForm.startTime}
+                      onChange={(e) => setEditExamForm({ ...editExamForm, startTime: e.target.value })}
+                      className="w-full bg-black/40 border border-white/10 px-3.5 h-11 outline-none text-white focus:border-[#FEC204]/60 text-sm rounded-xl [color-scheme:dark]"
+                      required
+                    />
                   </div>
                 </div>
 
                 <div>
-                  <label className="text-sm font-bold text-white/70 block mb-1">Davomiyligi (daqiqa)</label>
-                  <input type="number" min="1" value={editExamForm.duration} onChange={e => setEditExamForm({...editExamForm, duration: e.target.value})} className="w-full glass-panel p-3 outline-none text-white focus:border-[#FEC204]/50 text-sm rounded-xl" required />
+                  <label className="text-xs font-bold text-white/60 block mb-1.5">Davomiyligi (daqiqa)</label>
+                  <input
+                    type="number"
+                    min="1"
+                    value={editExamForm.duration}
+                    onChange={(e) => setEditExamForm({ ...editExamForm, duration: e.target.value })}
+                    className="w-full bg-black/40 border border-white/10 px-3.5 h-11 outline-none text-white focus:border-[#FEC204]/60 text-sm rounded-xl"
+                    required
+                  />
                 </div>
 
-                <div className="p-4 rounded-xl border border-[#FEC204]/30 bg-[#FEC204]/5">
+                <div className="p-4 rounded-xl border border-[#FEC204]/25 bg-[#FEC204]/[0.04]">
                   <label className="flex items-start cursor-pointer">
                     <div className="flex-1">
-                      <span className="text-sm font-bold text-white">Qo'shimcha o'quvchi qo'shish (Sintetik)</span>
-                      <p className="text-xs text-white/40 mt-0.5">Agar yoqilsa va saqlansa, rasch natijalari shunga mos ravishda avtomatik qayta hisoblanadi.</p>
+                      <span className="text-xs font-bold text-white">Qo&apos;shimcha o&apos;quvchi qo&apos;shish (Sintetik)</span>
+                      <p className="text-[11px] text-white/45 mt-0.5 leading-relaxed">
+                        Agar yoqilsa va saqlansa, Rasch natijalari shunga mos ravishda avtomatik qayta hisoblanadi.
+                      </p>
                     </div>
                     <input
                       type="checkbox"
                       checked={editExamForm.syntheticEnabled}
-                      onChange={e => setEditExamForm({ ...editExamForm, syntheticEnabled: e.target.checked })}
-                      className="w-5 h-5 accent-[#FEC204] shrink-0 ml-3"
+                      onChange={(e) => setEditExamForm({ ...editExamForm, syntheticEnabled: e.target.checked })}
+                      className="w-4 h-4 accent-[#FEC204] shrink-0 ml-3 mt-0.5"
                     />
                   </label>
                   {editExamForm.syntheticEnabled && (
                     <div className="mt-3">
-                      <label className="text-xs font-bold text-white/60 block mb-1">Nechta qo'shimcha o'quvchi?</label>
+                      <label className="text-[11px] font-bold text-white/55 block mb-1">Nechta qo&apos;shimcha o&apos;quvchi?</label>
                       <input
                         type="number"
                         min="1"
                         step="1000"
                         value={editExamForm.syntheticCount}
-                        onChange={e => setEditExamForm({ ...editExamForm, syntheticCount: e.target.value })}
+                        onChange={(e) => setEditExamForm({ ...editExamForm, syntheticCount: e.target.value })}
                         placeholder="Masalan: 10000"
-                        className="w-full glass-panel p-3 outline-none text-white focus:border-[#FEC204]/50 text-sm rounded-xl"
+                        className="w-full bg-black/40 border border-white/10 px-3.5 h-10 outline-none text-white focus:border-[#FEC204]/60 text-sm rounded-xl"
                       />
                     </div>
                   )}
                 </div>
 
-                <button type="submit" className="w-full py-3 bg-[#FEC204] text-black font-bold rounded-xl mt-4 hover:opacity-90">
+                <button
+                  type="submit"
+                  className="w-full h-11 bg-[#FEC204] hover:bg-[#eab308] text-[#09090b] font-bold rounded-xl text-sm transition-colors"
+                >
                   Saqlash
                 </button>
               </form>
@@ -713,67 +866,111 @@ export default function AdminMilliySertifikat() {
 
       {/* Assign Modal */}
       {isAssignModalOpen && assigningTest && (
-        <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-          <div className="glass-panel rounded-2xl w-full max-w-md overflow-hidden animate-in fade-in zoom-in-95 duration-200">
+        <div className="fixed inset-0 bg-black/75 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+          <div className="bg-[#141417] border border-white/10 rounded-2xl w-full max-w-md max-h-[90vh] overflow-y-auto shadow-2xl">
             <div className="p-6">
-              <div className="flex justify-between items-center mb-6">
-                <h3 className="text-xl font-bold text-white">Sertifikat Imtihonini Yaratish</h3>
-                <button onClick={() => setIsAssignModalOpen(false)} className="text-white/50 hover:text-white">
-                  <X size={24} />
+              <div className="flex justify-between items-center mb-5">
+                <h3 className="text-lg font-bold text-white">Sertifikat Imtihonini Yaratish</h3>
+                <button
+                  type="button"
+                  onClick={() => setIsAssignModalOpen(false)}
+                  className="w-8 h-8 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] text-white/60 hover:text-white flex items-center justify-center transition-colors"
+                >
+                  <X size={16} />
                 </button>
               </div>
               <form onSubmit={handleAssignSave} className="space-y-4">
                 <div>
-                  <label className="text-sm font-bold text-white/70 block mb-1">Imtihon nomi</label>
-                  <input type="text" value={assignForm.title} onChange={e => setAssignForm({...assignForm, title: e.target.value})} className="w-full glass-panel p-3 outline-none text-white focus:border-[#FEC204]/50 text-sm rounded-xl" required />
+                  <label className="text-xs font-bold text-white/60 block mb-1.5">Imtihon nomi</label>
+                  <input
+                    type="text"
+                    value={assignForm.title}
+                    onChange={(e) => setAssignForm({ ...assignForm, title: e.target.value })}
+                    className="w-full bg-black/40 border border-white/10 px-3.5 h-11 outline-none text-white focus:border-[#FEC204]/60 text-sm rounded-xl"
+                    required
+                  />
                 </div>
                 <div>
-                  <label className="text-sm font-bold text-white/70 block mb-1">Fani (Subject)</label>
-                  <input type="text" value={assignForm.subject} onChange={e => setAssignForm({...assignForm, subject: e.target.value})} className="w-full glass-panel p-3 outline-none text-white focus:border-[#FEC204]/50 text-sm rounded-xl" placeholder="Matematika" required />
+                  <label className="text-xs font-bold text-white/60 block mb-1.5">Fani (Subject)</label>
+                  <input
+                    type="text"
+                    value={assignForm.subject}
+                    onChange={(e) => setAssignForm({ ...assignForm, subject: e.target.value })}
+                    className="w-full bg-black/40 border border-white/10 px-3.5 h-11 outline-none text-white focus:border-[#FEC204]/60 text-sm rounded-xl"
+                    placeholder="Matematika"
+                    required
+                  />
                 </div>
 
                 <div>
-                  <label className="text-sm font-bold text-white/70 flex justify-between items-center mb-1">
-                    <span>Guruhlar (Biriktirish)</span>
+                  <label className="text-xs font-bold text-white/60 block mb-1.5">
+                    Guruhlar (Biriktirish)
                   </label>
-                  <div className="glass-panel p-3 rounded-xl h-32 overflow-y-auto custom-scrollbar flex flex-col gap-2 border border-white/10">
-                    <label className="flex items-center gap-2 cursor-pointer pb-2 border-b border-white/10 mb-1">
-                      <input 
-                        type="checkbox" 
-                        checked={groups.length > 0 && assignForm.groupIds.length === groups.length} 
-                        onChange={toggleAllGroups} 
-                        className="accent-[#FEC204]" 
+                  <div className="bg-black/40 p-3 rounded-xl h-36 overflow-y-auto custom-scrollbar flex flex-col gap-2 border border-white/10">
+                    <label className="flex items-center gap-2 cursor-pointer pb-2 border-b border-white/[0.08] mb-0.5">
+                      <input
+                        type="checkbox"
+                        checked={groups.length > 0 && assignForm.groupIds.length === groups.length}
+                        onChange={toggleAllGroups}
+                        className="accent-[#FEC204]"
                       />
-                      <span className="text-sm font-bold text-white">Barchasi (Barcha guruhlarni belgilash)</span>
+                      <span className="text-xs font-bold text-white">Barchasi (Barcha guruhlarni belgilash)</span>
                     </label>
-                    {groups.map(g => (
+                    {groups.map((g) => (
                       <label key={g.id} className="flex items-center gap-2 cursor-pointer">
-                        <input type="checkbox" checked={assignForm.groupIds.includes(g.id)} onChange={() => toggleGroup(g.id)} className="accent-[#FEC204]" />
-                        <span className="text-sm text-white/80">{g.name} ({g.subject})</span>
+                        <input
+                          type="checkbox"
+                          checked={assignForm.groupIds.includes(g.id)}
+                          onChange={() => toggleGroup(g.id)}
+                          className="accent-[#FEC204]"
+                        />
+                        <span className="text-xs text-white/80">
+                          {g.name} ({g.subject})
+                        </span>
                       </label>
                     ))}
                   </div>
                 </div>
 
-                <div className="grid grid-cols-2 gap-4">
+                <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="text-sm font-bold text-white/70 block mb-1">Sana</label>
-                    <input type="date" value={assignForm.date} onChange={e => setAssignForm({...assignForm, date: e.target.value})} className="w-full glass-panel p-3 outline-none text-white focus:border-[#FEC204]/50 text-sm rounded-xl [color-scheme:dark]" required />
+                    <label className="text-xs font-bold text-white/60 block mb-1.5">Sana</label>
+                    <input
+                      type="date"
+                      value={assignForm.date}
+                      onChange={(e) => setAssignForm({ ...assignForm, date: e.target.value })}
+                      className="w-full bg-black/40 border border-white/10 px-3.5 h-11 outline-none text-white focus:border-[#FEC204]/60 text-sm rounded-xl [color-scheme:dark]"
+                      required
+                    />
                   </div>
                   <div>
-                    <label className="text-sm font-bold text-white/70 block mb-1">Boshlanish vaqti</label>
-                    <input type="time" value={assignForm.startTime} onChange={e => setAssignForm({...assignForm, startTime: e.target.value})} className="w-full glass-panel p-3 outline-none text-white focus:border-[#FEC204]/50 text-sm rounded-xl [color-scheme:dark]" required />
+                    <label className="text-xs font-bold text-white/60 block mb-1.5">Boshlanish vaqti</label>
+                    <input
+                      type="time"
+                      value={assignForm.startTime}
+                      onChange={(e) => setAssignForm({ ...assignForm, startTime: e.target.value })}
+                      className="w-full bg-black/40 border border-white/10 px-3.5 h-11 outline-none text-white focus:border-[#FEC204]/60 text-sm rounded-xl [color-scheme:dark]"
+                      required
+                    />
                   </div>
                 </div>
 
                 <div>
-                  <label className="text-sm font-bold text-white/70 block mb-1">Davomiyligi (daqiqa)</label>
-                  <input type="number" min="1" value={assignForm.duration} onChange={e => setAssignForm({...assignForm, duration: e.target.value})} className="w-full glass-panel p-3 outline-none text-white focus:border-[#FEC204]/50 text-sm rounded-xl" required />
+                  <label className="text-xs font-bold text-white/60 block mb-1.5">Davomiyligi (daqiqa)</label>
+                  <input
+                    type="number"
+                    min="1"
+                    value={assignForm.duration}
+                    onChange={(e) => setAssignForm({ ...assignForm, duration: e.target.value })}
+                    className="w-full bg-black/40 border border-white/10 px-3.5 h-11 outline-none text-white focus:border-[#FEC204]/60 text-sm rounded-xl"
+                    required
+                  />
                 </div>
 
-
-
-                <button type="submit" className="w-full py-3 bg-[#FEC204] text-black font-bold rounded-xl mt-4 hover:opacity-90">
+                <button
+                  type="submit"
+                  className="w-full h-11 bg-[#FEC204] hover:bg-[#eab308] text-[#09090b] font-bold rounded-xl text-sm transition-colors"
+                >
                   Imtihonni Yaratish
                 </button>
               </form>

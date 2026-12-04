@@ -35,7 +35,7 @@ const formatDateSeparator = (dateString: string) => {
   const today = new Date();
   const yesterday = new Date(today);
   yesterday.setDate(yesterday.getDate() - 1);
-  
+
   if (date.toDateString() === today.toDateString()) {
     return 'Bugun';
   } else if (date.toDateString() === yesterday.toDateString()) {
@@ -97,13 +97,12 @@ export default function StudentNews() {
         id: doc.id,
         ...doc.data()
       })) as NewsItem[];
-      
-      // Sort by publishedAt descending (newest first)
+
       newsData.sort((a, b) => new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime());
-      
+
       setNews(newsData);
       setLoading(false);
-      
+
       if (user?.id && newsData.length > 0) {
         const currentRead = JSON.parse(localStorage.getItem(`readNews_${user.id}`) || '[]');
         const newIds = newsData.map(n => n.id);
@@ -114,7 +113,7 @@ export default function StudentNews() {
       console.error('Error fetching news:', error);
       setLoading(false);
     });
-    
+
     return () => unsubscribe();
   }, [user]);
 
@@ -138,7 +137,7 @@ export default function StudentNews() {
     }
   };
 
-    const handleDeleteComment = async (newsId: string, commentId: string, comments: Comment[]) => {
+  const handleDeleteComment = async (newsId: string, commentId: string, comments: Comment[]) => {
     if (await confirm({ title: 'Diqqat', message: "Fikrni o'chirishni tasdiqlaysizmi?" })) {
       try {
         const updatedComments = comments.filter(c => c.id !== commentId);
@@ -158,14 +157,14 @@ export default function StudentNews() {
           const reactions = ((c as any).reactions) || {};
           const usersWithEmoji = reactions[emoji] || [];
           const hasReacted = usersWithEmoji.includes(user.id);
-          
+
           if (hasReacted) {
-            reactions[emoji] = usersWithEmoji.filter(id => id !== user.id);
+            reactions[emoji] = usersWithEmoji.filter((id: string) => id !== user.id);
             if (reactions[emoji].length === 0) delete reactions[emoji];
           } else {
             reactions[emoji] = [...usersWithEmoji, user.id];
           }
-          
+
           return { ...c, reactions };
         }
         return c;
@@ -205,14 +204,14 @@ export default function StudentNews() {
 
   return (
     <div className="space-y-6 pb-6 max-w-2xl mx-auto">
-      <div className="flex flex-col gap-1">
-        <h1 className="text-[24px] font-black tracking-tight text-white flex items-center gap-2">
-          <Megaphone className="text-[#FEC204]" size={28} />
-          Yangiliklar
-        </h1>
-        <p className="text-[12px] font-bold text-white/40 uppercase tracking-widest">
-          O'quv markazi e'lonlari va xabarlari
-        </p>
+      <div className="flex items-center gap-3.5">
+        <div className="w-11 h-11 rounded-xl bg-[#FEC204]/10 border border-[#FEC204]/25 flex items-center justify-center shrink-0">
+          <Megaphone className="text-[#FEC204]" size={22} />
+        </div>
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight text-white">Yangiliklar</h1>
+          <p className="text-xs font-medium text-white/45">O'quv markazi e'lonlari va xabarlari</p>
+        </div>
       </div>
 
       {loading ? (
@@ -220,133 +219,125 @@ export default function StudentNews() {
           <div className="w-8 h-8 rounded-full border-2 border-[#FEC204] border-t-transparent animate-spin"></div>
         </div>
       ) : news.length === 0 ? (
-        <div className="glass-panel p-6 flex flex-col items-center justify-center opacity-70 border-dashed border-2 px-12 py-16">
-          <div className="w-16 h-16 rounded-full bg-white/5 flex items-center justify-center mb-4">
-            <span className="text-[24px]">📢</span>
+        <div className="bg-[#141417] border border-dashed border-white/10 rounded-2xl px-6 py-16 flex flex-col items-center justify-center">
+          <div className="w-14 h-14 rounded-2xl bg-white/[0.04] border border-white/[0.08] flex items-center justify-center mb-4">
+            <Megaphone size={24} className="text-white/35" />
           </div>
-          <h3 className="text-[18px] font-bold text-white mb-2">Hozircha yangiliklar yo'q</h3>
-          <p className="text-[13px] text-white/40 text-center max-w-sm font-medium">Yangi e'lonlar shu yerda paydo bo'ladi.</p>
+          <h3 className="text-base font-bold text-white mb-1.5">Hozircha yangiliklar yo'q</h3>
+          <p className="text-xs text-white/45 text-center max-w-sm">Yangi e'lonlar shu yerda paydo bo'ladi.</p>
         </div>
       ) : (
-        <div className="flex flex-col gap-6">
+        <div className="flex flex-col gap-5">
           {news.map(item => {
             const likesCount = item.likes?.length || 0;
             const isLiked = user ? item.likes?.includes(user.id) : false;
             const comments = item.comments || [];
 
             return (
-              <div key={item.id} className="glass-panel p-5 relative flex flex-col overflow-hidden hover:shadow-[0_0_20px_rgba(255,255,255,0.02)] transition-all">
-                <div 
-                  className="absolute top-0 left-0 w-1 h-full" 
-                  style={{ backgroundColor: item.color || '#FEC204' }} 
-                />
-                <div className="pl-3 flex flex-col h-full">
-                  <div className="flex items-center justify-between gap-2 mb-4">
-                    <span 
-                      className="px-2 py-1 rounded-[6px] text-[10px] font-bold uppercase tracking-wider text-black"
-                      style={{ backgroundColor: item.color || '#FEC204' }}
-                    >
+              <div key={item.id} className="bg-[#141417] border border-white/[0.08] rounded-2xl p-5 flex flex-col hover:border-white/15 transition-colors">
+                <div className="flex items-center justify-between gap-2 mb-3.5">
+                  <div className="flex items-center gap-2">
+                    <span className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: item.color || '#FEC204' }} />
+                    <span className="px-2.5 py-0.5 rounded-lg text-[11px] font-semibold bg-white/[0.05] border border-white/[0.08] text-white/85">
                       {item.tag || 'Xabar'}
                     </span>
-                    <div className="flex items-center gap-1.5 text-white/40 text-[11px] font-bold">
-                      <Calendar size={13} />
-                      {new Date(item.publishedAt).toLocaleDateString('uz-UZ', { hour: '2-digit', minute: '2-digit' })}
-                    </div>
                   </div>
-                  
-                  {item.mediaUrl && (
-                    <div className="w-full bg-black/40 rounded-xl mb-4 overflow-hidden relative">
-                      {item.mediaType === 'video' ? (
-                        <video src={item.mediaUrl} className="w-full max-h-[300px] object-cover" controls preload="metadata" />
-                      ) : (
-                        <img src={item.mediaUrl} alt={item.title} className="w-full max-h-[300px] object-cover" />
-                      )}
-                    </div>
-                  )}
-                  <h3 className="text-[18px] font-bold text-white leading-snug mb-2">
-                    {item.title}
-                  </h3>
-                  
-                  <p className="text-[14px] text-white/70 leading-relaxed font-medium whitespace-pre-wrap mb-4 flex-1">
-                    {item.description}
-                  </p>
-
-                  <div className="h-[1px] w-full bg-white/10 mb-4" />
-
-                  {/* Actions */}
-                  <div className="flex items-center gap-6 mb-4">
-                    <button 
-                      onClick={() => handleLike(item.id, item.likes)}
-                      className="flex items-center gap-2 text-white/60 hover:text-white transition-colors group"
-                    >
-                      <Heart 
-                        size={20} 
-                        className={`transition-colors ${isLiked ? 'fill-red-500 text-red-500' : 'group-hover:text-red-400'}`} 
-                      />
-                      <span className="text-[13px] font-bold">{likesCount}</span>
-                    </button>
-                    <button onClick={() => toggleComments(item.id)} className="flex items-center gap-2 text-white/60 hover:text-white transition-colors">
-                      <MessageCircle size={20} />
-                      <span className="text-[13px] font-bold">{comments.length}</span>
-                    </button>
-                    
-                    <div className="flex items-center gap-2 text-white/40 ml-2">
-                      <Eye size={20} />
-                      <span className="text-[13px] font-bold">{item.viewedBy?.length || 0}</span>
-                    </div>
+                  <div className="flex items-center gap-1.5 text-white/45 text-xs font-medium tabular-nums">
+                    <Calendar size={13} />
+                    {new Date(item.publishedAt).toLocaleDateString('uz-UZ', { hour: '2-digit', minute: '2-digit' })}
                   </div>
+                </div>
 
-                  {/* Comments Section */}
-                  {openComments[item.id] && (
-                  <div className="bg-black/20 rounded-xl p-4 mt-4">
+                {item.mediaUrl && (
+                  <div className="w-full bg-black/40 border border-white/[0.06] rounded-xl mb-4 overflow-hidden relative">
+                    {item.mediaType === 'video' ? (
+                      <video src={item.mediaUrl} className="w-full max-h-[300px] object-cover" controls preload="metadata" />
+                    ) : (
+                      <img src={item.mediaUrl} alt={item.title} className="w-full max-h-[300px] object-cover" />
+                    )}
+                  </div>
+                )}
+
+                <h3 className="text-lg font-bold text-white leading-snug mb-2">
+                  {item.title}
+                </h3>
+
+                <p className="text-sm text-white/65 leading-relaxed whitespace-pre-wrap mb-4 flex-1">
+                  {item.description}
+                </p>
+
+                <div className="pt-3.5 border-t border-white/[0.06] flex items-center gap-5 tabular-nums">
+                  <button
+                    onClick={() => handleLike(item.id, item.likes)}
+                    className="flex items-center gap-1.5 text-white/60 hover:text-white transition-colors group"
+                  >
+                    <Heart
+                      size={18}
+                      className={`transition-colors ${isLiked ? 'fill-red-500 text-red-500' : 'group-hover:text-red-400'}`}
+                    />
+                    <span className="text-xs font-semibold">{likesCount}</span>
+                  </button>
+                  <button onClick={() => toggleComments(item.id)} className="flex items-center gap-1.5 text-white/60 hover:text-white transition-colors">
+                    <MessageCircle size={18} />
+                    <span className="text-xs font-semibold">{comments.length}</span>
+                  </button>
+
+                  <div className="flex items-center gap-1.5 text-white/40 ml-auto">
+                    <Eye size={17} />
+                    <span className="text-xs font-semibold">{item.viewedBy?.length || 0}</span>
+                  </div>
+                </div>
+
+                {openComments[item.id] && (
+                  <div className="bg-black/30 border border-white/[0.06] rounded-xl p-4 mt-4">
                     {comments.length > 0 ? (
-                      <div className="space-y-4 mb-4 max-h-[250px] overflow-y-auto pr-2 custom-scrollbar">
+                      <div className="space-y-3 mb-4 max-h-[260px] overflow-y-auto pr-1 custom-scrollbar">
                         {comments.map((c, index) => {
                           const isMe = c.userId === user?.id;
                           const currentCommentDate = new Date(c.createdAt).toDateString();
                           const prevCommentDate = index > 0 ? new Date(comments[index - 1].createdAt).toDateString() : null;
                           const showDateSeparator = currentCommentDate !== prevCommentDate;
-                          
+
                           const reactionsList = Object.entries(((c as any).reactions) || {}).filter(([_, users]) => (users as string[]).length > 0);
-                          
+
                           return (
                             <React.Fragment key={c.id}>
                               {showDateSeparator && (
-                                <div className="w-full flex justify-center my-3">
-                                  <span className="bg-black/30 text-white/50 text-[10px] px-3 py-1 rounded-full font-medium">
+                                <div className="w-full flex justify-center my-2">
+                                  <span className="bg-black/40 border border-white/[0.06] text-white/50 text-[10px] px-2.5 py-0.5 rounded-lg font-medium">
                                     {formatDateSeparator(c.createdAt)}
                                   </span>
                                 </div>
                               )}
                               <div className={`flex w-full group relative ${isMe ? 'justify-end' : 'justify-start'} ${showDateSeparator ? 'mt-1' : ''} mb-2`}>
-                                <div className={`max-w-[85%] rounded-2xl px-4 py-2.5 relative ${
-                                  isMe 
-                                    ? 'bg-[#FEC204] text-black rounded-tr-sm' 
-                                    : 'bg-white/10 text-white rounded-tl-sm'
+                                <div className={`max-w-[85%] rounded-2xl px-3.5 py-2.5 relative ${
+                                  isMe
+                                    ? 'bg-[#FEC204] text-[#09090b] rounded-tr-sm'
+                                    : 'bg-white/[0.08] text-white rounded-tl-sm'
                                 }`}>
                                   {!isMe && (
-                                    <div className="text-[11px] font-bold opacity-70 mb-1">
+                                    <div className="text-[11px] font-bold opacity-75 mb-1">
                                       {c.userName}
                                     </div>
                                   )}
-                                  
-                                  <div className={`absolute top-1/2 -translate-y-1/2 flex items-center gap-1  ${isMe ? '-left-16' : '-right-16'}`}>
+
+                                  <div className={`absolute top-1/2 -translate-y-1/2 flex items-center gap-1 ${isMe ? '-left-16' : '-right-10'}`}>
                                     {isMe && (
-                                      <button onClick={() => handleDeleteComment(item.id, c.id, comments)} className="p-1.5 text-white/40 hover:text-red-500 rounded-full hover:bg-white/5">
+                                      <button onClick={() => handleDeleteComment(item.id, c.id, comments)} className="p-1.5 text-white/40 hover:text-red-400 rounded-lg hover:bg-white/5">
                                         <Trash2 size={14} />
                                       </button>
                                     )}
                                     <div className="relative">
-                                      <button onClick={() => setShowReactionPicker(showReactionPicker === c.id ? null : c.id)} className="p-1.5 text-white/40 hover:text-[#FEC204] rounded-full hover:bg-white/5">
+                                      <button onClick={() => setShowReactionPicker(showReactionPicker === c.id ? null : c.id)} className="p-1.5 text-white/40 hover:text-[#FEC204] rounded-lg hover:bg-white/5">
                                         <Smile size={14} />
                                       </button>
                                       {showReactionPicker === c.id && (
-                                        <div className={`absolute top-full ${isMe ? 'right-0' : 'left-0'} mt-1 bg-[#1a1a1a] border border-white/10 rounded-xl p-2 flex gap-1 z-10 shadow-xl`}>
+                                        <div className={`absolute top-full ${isMe ? 'right-0' : 'left-0'} mt-1 bg-[#141417] border border-white/10 rounded-xl p-1.5 flex gap-1 z-10 shadow-xl`}>
                                           {STICKERS.map(emoji => (
-                                            <button 
+                                            <button
                                               key={emoji}
                                               onClick={() => handleReact(item.id, c.id, emoji, comments)}
-                                              className="w-8 h-8 flex items-center justify-center hover:bg-white/10 rounded text-[16px] transition-colors"
+                                              className="w-7 h-7 flex items-center justify-center hover:bg-white/10 rounded-lg text-sm transition-colors"
                                             >
                                               {emoji}
                                             </button>
@@ -355,22 +346,22 @@ export default function StudentNews() {
                                       )}
                                     </div>
                                   </div>
-                                  
-                                  <p className="text-[13px] leading-relaxed break-words">{c.text}</p>
-                                  <div className={`text-[10px] mt-1 text-right ${isMe ? 'opacity-60' : 'opacity-40'}`}>
+
+                                  <p className="text-xs leading-relaxed break-words">{c.text}</p>
+                                  <div className={`text-[10px] mt-1 text-right tabular-nums ${isMe ? 'opacity-65' : 'opacity-45'}`}>
                                     {new Date(c.createdAt).toLocaleTimeString('uz-UZ', { hour: '2-digit', minute: '2-digit' })}
                                   </div>
-                                  
+
                                   {reactionsList.length > 0 && (
-                                    <div className={`absolute -bottom-3 ${isMe ? 'right-2' : 'left-2'} flex items-center gap-1 bg-[#1a1a1a] border border-white/10 rounded-full px-1.5 py-0.5 shadow-sm`}>
+                                    <div className={`absolute -bottom-3 ${isMe ? 'right-2' : 'left-2'} flex items-center gap-1 bg-[#141417] border border-white/10 rounded-lg px-1.5 py-0.5 shadow-sm`}>
                                       {reactionsList.map(([emoji, users]) => (
-                                        <button 
+                                        <button
                                           key={emoji}
                                           onClick={() => handleReact(item.id, c.id, emoji, comments)}
-                                          className={`flex items-center gap-1 text-[11px] ${(users as string[]).includes(user?.id || '') ? 'text-[#FEC204] bg-[#FEC204]/10' : 'text-white/70'} hover:bg-white/5 px-1 rounded-full transition-colors`}
+                                          className={`flex items-center gap-1 text-[11px] ${(users as string[]).includes(user?.id || '') ? 'text-[#FEC204]' : 'text-white/70'} hover:bg-white/5 px-1 rounded transition-colors`}
                                         >
                                           <span>{emoji}</span>
-                                          <span className="font-medium text-[10px]">{((users as string[]).length)}</span>
+                                          <span className="font-semibold text-[10px] tabular-nums">{(users as string[]).length}</span>
                                         </button>
                                       ))}
                                     </div>
@@ -382,16 +373,15 @@ export default function StudentNews() {
                         })}
                       </div>
                     ) : (
-                      <p className="text-[12px] text-white/30 font-medium mb-4">Hali fikrlar yo'q. Birinchi bo'lib fikr bildiring!</p>
+                      <p className="text-xs text-white/40 font-medium mb-4">Hali fikrlar yo'q. Birinchi bo'lib fikr bildiring!</p>
                     )}
 
-                    {/* Comment Input */}
                     <div className="relative mt-2">
                       <textarea
                         value={commentText[item.id] || ''}
                         onChange={(e) => setCommentText(prev => ({ ...prev, [item.id]: e.target.value }))}
                         placeholder="Fikringizni yozing..."
-                        className="w-full bg-white/5 border border-white/10 rounded-xl pl-4 pr-24 py-3 text-[13px] text-white placeholder-white/30 focus:outline-none focus:border-[#FEC204]/50 focus:bg-white/10 transition-all resize-none min-h-[44px] max-h-[120px]"
+                        className="w-full bg-black/40 border border-white/10 rounded-xl pl-3.5 pr-20 py-2.5 text-xs text-white placeholder:text-white/30 focus:outline-none focus:border-[#FEC204] transition-colors resize-none min-h-[42px] max-h-[120px]"
                         rows={1}
                         onKeyDown={(e) => {
                           if (e.key === 'Enter' && !e.shiftKey) {
@@ -402,22 +392,22 @@ export default function StudentNews() {
                       />
                       <div className="absolute right-2 bottom-2 flex items-center gap-1">
                         <div className="relative">
-                          <button 
+                          <button
                             onClick={() => setShowEmojiPicker(showEmojiPicker === item.id ? null : item.id)}
-                            className="w-8 h-8 flex items-center justify-center text-white/40 hover:text-white rounded-lg transition-colors"
+                            className="w-7 h-7 flex items-center justify-center text-white/45 hover:text-white rounded-lg transition-colors"
                           >
-                            <Smile size={18} />
+                            <Smile size={16} />
                           </button>
                           {showEmojiPicker === item.id && (
-                            <div className="absolute bottom-full right-0 mb-2 bg-[#1a1a1a] border border-white/10 rounded-xl p-2 grid grid-cols-4 gap-1 z-10 shadow-xl w-[160px]">
+                            <div className="absolute bottom-full right-0 mb-2 bg-[#141417] border border-white/10 rounded-xl p-2 grid grid-cols-4 gap-1 z-10 shadow-xl w-[152px]">
                               {STICKERS.map(emoji => (
-                                <button 
+                                <button
                                   key={emoji}
                                   onClick={() => {
                                     setCommentText(prev => ({ ...prev, [item.id]: (prev[item.id] || '') + emoji }));
                                     setShowEmojiPicker(null);
                                   }}
-                                  className="w-8 h-8 flex items-center justify-center hover:bg-white/10 rounded text-[16px] transition-colors"
+                                  className="w-8 h-8 flex items-center justify-center hover:bg-white/10 rounded-lg text-sm transition-colors"
                                 >
                                   {emoji}
                                 </button>
@@ -425,18 +415,17 @@ export default function StudentNews() {
                             </div>
                           )}
                         </div>
-                        <button 
+                        <button
                           onClick={() => handleComment(item.id)}
                           disabled={!commentText[item.id]?.trim()}
-                          className="w-8 h-8 flex items-center justify-center bg-[#FEC204] text-black rounded-lg disabled:opacity-50 disabled:cursor-not-allowed hover:bg-[#ffcf33] transition-colors"
+                          className="w-7 h-7 flex items-center justify-center bg-[#FEC204] text-[#09090b] rounded-lg disabled:opacity-40 disabled:cursor-not-allowed hover:bg-[#eab308] transition-colors"
                         >
-                          <Send size={14} className="ml-0.5" />
+                          <Send size={13} />
                         </button>
                       </div>
                     </div>
                   </div>
-                  )}
-                </div>
+                )}
               </div>
             );
           })}

@@ -1,49 +1,69 @@
 @import "tailwindcss";
+
 @theme {
   --color-wissen-gold: #FEC204;
-  --color-wissen-gold-dark: #f59e0b;
-  --color-wissen-dark: #0d0d0d;
-  --font-inter: "Inter", sans-serif;
+  --color-wissen-gold-dark: #e5ae03;
+  --color-wissen-dark: #09090b;
+  --font-sans: "Outfit", sans-serif;
+  --font-inter: "Outfit", sans-serif;
+  --font-display: "Outfit", sans-serif;
+  --font-mono: "Outfit", sans-serif;
   --theme-text-primary: #ffffff;
-  --glass-border: rgba(255, 255, 255, 0.1);
-  --surface-color: rgba(255, 255, 255, 0.05);
-  --bg-color: #0d0d0d;
+  --glass-border: rgba(255, 255, 255, 0.08);
+  --surface-color: #141417;
+  --bg-color: #09090b;
   --success-color: #22c55e;
   --danger-color: #ef4444;
 }
+
 @layer components {
   .badge-green {
-    @apply text-[10px] px-2 py-0.5 bg-green-500/20 text-green-400 border border-green-500/20 rounded-full inline-block font-bold;
+    @apply text-[11px] px-2.5 py-0.5 bg-emerald-500/15 text-emerald-400 border border-emerald-500/25 rounded-lg inline-flex items-center font-semibold;
   }
   .badge-red {
-    @apply text-[10px] px-2 py-0.5 bg-red-500/20 text-red-400 border border-red-500/20 rounded-full inline-block font-bold;
+    @apply text-[11px] px-2.5 py-0.5 bg-rose-500/15 text-rose-400 border border-rose-500/25 rounded-lg inline-flex items-center font-semibold;
   }
   .badge-gold {
-    @apply text-[10px] px-2 py-0.5 bg-[#FEC204]/20 text-[#FEC204] border border-[#FEC204]/30 rounded-full inline-block font-bold;
+    @apply text-[11px] px-2.5 py-0.5 bg-[#FEC204]/15 text-[#FEC204] border border-[#FEC204]/25 rounded-lg inline-flex items-center font-semibold;
+  }
+  .btn-primary {
+    @apply bg-[#FEC204] text-[#09090b] font-bold rounded-xl px-5 py-2.5 inline-flex items-center justify-center gap-2 hover:brightness-105 active:scale-[0.98] transition-all shadow-[0_6px_20px_-6px_rgba(254,194,4,0.4)] disabled:opacity-50 disabled:pointer-events-none cursor-pointer whitespace-nowrap;
   }
 }
+
 html, body {
   overscroll-behavior: none;
-  overscroll-behavior-y: none;
-  overscroll-behavior-x: none;
   width: 100%;
   height: 100%;
   position: fixed;
   overflow: hidden;
+  font-family: "Outfit", sans-serif;
+  color-scheme: dark;
 }
 
 body {
   margin: 0;
-  font-family: var(--font-inter);
+  font-family: "Outfit", sans-serif;
   background-color: var(--color-wissen-dark);
-  color: #fff;
+  color: #fafafa;
   display: block;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+button, input, select, textarea {
+  font-family: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid rgba(254, 194, 4, 0.65);
+  outline-offset: 2px;
 }
 
 /* Base App Layout */
 #root {
   width: 100%;
-  height: 100%; /* or 100dvh if preferred, but 100% works well with fixed body */
+  height: 100%;
   position: absolute;
   top: 0;
   left: 0;
@@ -53,85 +73,95 @@ body {
   flex-direction: column;
   overflow: hidden;
 }
+
 .glass-panel {
-  background: rgba(255, 255, 255, 0.05);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: 1.5rem;
+  background: rgba(20, 20, 23, 0.88);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 1.125rem;
 }
+
 .glass-panel-list {
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.05);
-  border-radius: 1rem;
-  transition: all 0.2s ease;
+  background: #141417;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 0.875rem;
+  transition: border-color 0.16s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.16s ease;
 }
+
 .glass-panel-list:hover {
   border-color: rgba(254, 194, 4, 0.3);
 }
+
 .glass-button {
-  background: linear-gradient(to right, var(--color-wissen-gold), var(--color-wissen-gold-dark));
-  color: black;
-  font-weight: bold;
-  border-radius: 1rem;
-  box-shadow: 0 10px 15px -3px rgba(254, 194, 4, 0.2), 0 4px 6px -4px rgba(254, 194, 4, 0.1);
-  transition: all 0.2s ease;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: #ffffff;
+  font-weight: 700;
+  border-radius: 0.75rem;
+  transition: all 0.16s cubic-bezier(0.16, 1, 0.3, 1);
+  cursor: pointer;
 }
-.glass-button:hover, .glass-button:active {
-  transform: translateY(-1px);
-  box-shadow: 0 10px 20px -3px rgba(254, 194, 4, 0.4), 0 4px 6px -4px rgba(254, 194, 4, 0.2);
+
+.glass-button:hover {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.18);
 }
-/* Blobs */
+
+.glass-button:active {
+  transform: scale(0.98);
+}
+
+/* Refined ambient lighting */
 .blob {
   position: absolute;
-  filter: blur(120px);
   z-index: 0;
   border-radius: 50%;
-  animation: float 10s infinite alternate ease-in-out;
+  pointer-events: none;
 }
+
 .blob-gold {
-  background: rgba(254, 194, 4, 0.1);
-  width: 300px;
-  height: 300px;
-  top: 20%;
-  right: 10%;
-  filter: blur(100px);
+  background: radial-gradient(circle, rgba(254, 194, 4, 0.08) 0%, transparent 70%);
+  width: 680px;
+  height: 680px;
+  top: -220px;
+  right: -140px;
 }
+
 .blob-purple {
-  background: rgba(147, 51, 234, 0.2);
-  width: 500px;
-  height: 500px;
-  bottom: -10%;
-  right: -5%;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.03) 0%, transparent 70%);
+  width: 560px;
+  height: 560px;
+  bottom: -200px;
+  left: -140px;
 }
+
 .blob-blue {
-  background: rgba(37, 99, 235, 0.2);
-  width: 500px;
-  height: 500px;
-  top: -10%;
-  left: -5%;
+  display: none;
 }
-@keyframes float {
-  0% { transform: translate(0, 0) scale(1); }
-  50% { transform: translate(20px, 30px) scale(1.1); }
-  100% { transform: translate(-20px, 50px) scale(0.9); }
-}
+
 .scrollbar-hide::-webkit-scrollbar {
   display: none;
 }
+
 .scrollbar-hide {
   -ms-overflow-style: none;
   scrollbar-width: none;
 }
 
 ::-webkit-scrollbar {
-  width: 4px;
-  height: 4px;
+  width: 5px;
+  height: 5px;
   background: transparent;
 }
+
 ::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.1);
-  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.12);
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.22);
 }
 
 /* Horizontal scrolling for KaTeX on small screens instead of wrapping */
@@ -147,38 +177,41 @@ body {
     font-size: 0.8em !important;
   }
 }
+
 @media (max-width: 640px) {
   .katex {
     font-size: 0.7em !important;
   }
 }
-/* Force KaTeX to allow wrapping for long text blocks */
-.katex { white-space: normal !important; word-break: break-word; }
-.katex-html { white-space: normal !important; }
 
-/* Force MathLive virtual keyboard to be on top of our custom modals */
+.katex {
+  white-space: normal !important;
+  word-break: break-word;
+}
+
+.katex-html {
+  white-space: normal !important;
+}
+
 :root {
   --keyboard-zindex: 999999 !important;
 }
 
-math-virtual-keyboard, 
+math-virtual-keyboard,
 .ML__keyboard,
 .MLK__layer,
 .MLK__backdrop {
   z-index: 999999 !important;
 }
 
-
-
-/* Hide number input arrows */
-input[type=number]::-webkit-inner-spin-button, 
-input[type=number]::-webkit-outer-spin-button { 
-  -webkit-appearance: none; 
-  margin: 0; 
+input[type=number]::-webkit-inner-spin-button,
+input[type=number]::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
 }
 
 input[type=number] {
-  -moz-appearance: textfield; /* Firefox */
+  -moz-appearance: textfield;
   appearance: textfield;
 }
 
@@ -190,4 +223,12 @@ input[type=number] {
 
 .animate-shake {
   animation: shake 0.3s ease-in-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

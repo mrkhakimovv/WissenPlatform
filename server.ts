@@ -1,13 +1,59 @@
-import "./src/server/bot";
+import {
+  bot,
+  getBotConfig,
+  updateBotConfig,
+  logBotEvent,
+  getMemoryLogs,
+  clearMemoryAndDbLogs,
+  syncBotCommandsToTelegram,
+} from "./src/server/bot";
 import express from "express";
+import fs from "fs";
 import path from "path";
 import cors from "cors";
 import { createServer as createViteServer } from "vite";
 import rateLimit from "express-rate-limit";
+import { initializeApp as initializeVerifierApp, getApps as getAdminApps } from "firebase-admin/app";
+import { getAuth as getAdminAuth } from "firebase-admin/auth";
 import { analyzeTeacherExamples, evaluateHomework } from "./src/server/evaluator";
 import { adminAuth, adminDb, adminMessaging, FieldValue } from "./src/server/notifications";
 import { computeRaschWithReference } from "./src/lib/rasch";
 import { itemDifficultiesFromMatrix, generateSyntheticMatrix, seedFromString } from "./src/lib/synthetic";
+
+function getTokenVerifierAuth() {
+  if (adminAuth) return adminAuth;
+  try {
+    const existing = getAdminApps().find((a) => a.name === "token-verifier");
+    if (existing) return getAdminAuth(existing);
+    let projectId = process.env.VITE_FIREBASE_PROJECT_ID || "";
+    const cfgPath = path.join(process.cwd(), "firebase-applet-config.json");
+    if (!projectId && fs.existsSync(cfgPath)) {
+      const parsed = JSON.parse(fs.readFileSync(cfgPath, "utf-8"));
+      projectId = parsed.projectId || "";
+    }
+    if (!projectId) return null;
+    const app = initializeVerifierApp({ projectId }, "token-verifier");
+    return getAdminAuth(app);
+  } catch {
+    return null;
+  }
+}
+
+function isSafeHttpUrl(raw: string): boolean {
+  try {
+    const u = new URL(raw);
+    return u.protocol === "https:" || u.protocol === "http:";
+  } catch {
+    return false;
+  }
+}
+
+function escapeTelegramHtml(text: string): string {
+  return String(text)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;");
+}
 
 async function startServer() {
   const app = express();
@@ -109,25 +155,36 @@ async function startServer() {
     try {
       const { studentId, examId, score, total } = req.body;
       if (!studentId || !examId) return res.status(400).json({ error: "Missing data" });
-      
+
+      const botConfig = await getBotConfig();
+      if (!botConfig.autoSendExamResults || botConfig.isPaused) {
+        return res.json({ success: true, skipped: true });
+      }
+      if (!adminDb) return res.status(500).json({ error: "Database not initialized" });
+
       const userDoc = await adminDb.collection('users').doc(studentId).get();
       if (!userDoc.exists) return res.status(404).json({ error: "User not found" });
-      
+
       const examDoc = await adminDb.collection('exams').doc(examId).get();
-      const examTitle = examDoc.exists ? examDoc.data().title : "Imtihon";
-      
-      const tgChatId = userDoc.data().telegramChatId;
-      if (tgChatId) {
-        // Send telegram message
-        const { bot } = require('./src/server/bot');
-        if (bot) {
-          bot.telegram.sendMessage(
+      const examTitle = examDoc.exists ? examDoc.data()?.title || "Imtihon" : "Imtihon";
+
+      const tgChatId = userDoc.data()?.telegramChatId;
+      if (tgChatId && bot) {
+        await bot.telegram
+          .sendMessage(
             tgChatId,
             `Tugallandi! ✅\n\nSiz "${examTitle}" imtihonini muvaffaqiyatli topshirdingiz.\nNatija: ${score} / ${total} ta to'g'ri.\n\nImtihon to'liq yakunlangach (barcha topshirib bo'lgach), Rasch modeli asosida hisoblangan yakuniy balingiz e'lon qilinadi.`
-          ).catch((e) => console.error("TG send error:", e));
-        }
+          )
+          .catch((e: any) => console.error("TG send error:", e));
+
+        await logBotEvent(
+          'result_sent',
+          `Imtihon natijasi yuborildi: ${userDoc.data()?.fullName || studentId}`,
+          `"${examTitle}" (${score}/${total})`,
+          { telegramUserId: tgChatId }
+        );
       }
-      
+
       res.json({ success: true });
     } catch (error) {
       console.error("TG Result Error:", error);
@@ -140,35 +197,51 @@ async function startServer() {
     try {
       const { examId } = req.body;
       if (!examId) return res.status(400).json({ error: "Missing examId" });
-      
+      if (!adminDb) return res.status(500).json({ error: "Database not initialized" });
+
+      const botConfig = await getBotConfig();
+      if (!botConfig.autoSendExamResults || botConfig.isPaused) {
+        return res.json({ success: true, skipped: true, sent: 0 });
+      }
+
       const examDoc = await adminDb.collection('exams').doc(examId).get();
       if (!examDoc.exists) return res.status(404).json({ error: "Exam not found" });
-      
-      const examData = examDoc.data();
+
+      const examData = examDoc.data() || {};
       const examTitle = examData.title || "Imtihon";
       const raschReport = examData.raschReport;
-      
+
       if (!raschReport || !raschReport.results) {
         return res.status(400).json({ error: "No Rasch report available" });
       }
-      
-      const results = raschReport.results.filter(r => !r.synthetic); // Only real users
-      
-      const { bot } = require('./src/server/bot');
+
+      const results = raschReport.results.filter((r: any) => !r.synthetic);
+      let sentCount = 0;
+
       if (bot) {
         for (const r of results) {
           const userDoc = await adminDb.collection('users').doc(r.studentId).get();
           if (userDoc.exists) {
-            const tgChatId = userDoc.data().telegramChatId;
+            const tgChatId = userDoc.data()?.telegramChatId;
             if (tgChatId) {
               const msg = `Natijalar e'lon qilindi! 📊\n\n"${examTitle}" imtihoni yakunlandi.\n\nSizning natijangiz:\nTo'g'ri javoblar: ${r.correct} ta\nTo'plagan balingiz: ${r.ball} ball\nDaraja: ${r.grade}\nO'rningiz: ${r.rank}-o'rin (Top ${100 - (r.percentile || 0)}%)\n\nTabriklaymiz!`;
-              bot.telegram.sendMessage(tgChatId, msg).catch((e) => console.error("TG Finalize send error:", e));
+              try {
+                await bot.telegram.sendMessage(tgChatId, msg);
+                sentCount++;
+              } catch (e) {
+                console.error("TG Finalize send error:", e);
+              }
             }
           }
         }
+        await logBotEvent(
+          'result_sent',
+          `Rasch yakuniy hisobotlari yuborildi: ${examTitle}`,
+          `${sentCount} ta o'quvchiga Telegramdan yuborildi`
+        );
       }
-      
-      res.json({ success: true });
+
+      res.json({ success: true, sent: sentCount });
     } catch (error) {
       console.error("TG Finalize Error:", error);
       res.status(500).json({ error: "Internal error" });
@@ -246,21 +319,18 @@ async function startServer() {
       let tgUser = payload.tgUser || null;
 
       // Agar Telegram ID bo'lsa va username/akkaunt nomi to'liq bo'lmasa, bot orqali Telegram profilini aniqlaymiz
-      if (tgChatId && (!tgAccountName || !tgUsername)) {
+      if (tgChatId && (!tgAccountName || !tgUsername) && bot) {
         try {
-          const { bot } = await import('./src/server/bot');
-          if (bot) {
-            const chat: any = await bot.telegram.getChat(tgChatId).catch(() => null);
-            if (chat) {
-              tgAccountName = [chat.first_name, chat.last_name].filter(Boolean).join(' ') || chat.username || tgAccountName;
-              tgUsername = chat.username ? `@${chat.username}` : tgUsername;
-              tgUser = {
-                id: tgChatId,
-                first_name: chat.first_name || '',
-                last_name: chat.last_name || '',
-                username: chat.username || ''
-              };
-            }
+          const chat: any = await bot.telegram.getChat(tgChatId).catch(() => null);
+          if (chat) {
+            tgAccountName = [chat.first_name, chat.last_name].filter(Boolean).join(' ') || chat.username || tgAccountName;
+            tgUsername = chat.username ? `@${chat.username}` : tgUsername;
+            tgUser = {
+              id: tgChatId,
+              first_name: chat.first_name || '',
+              last_name: chat.last_name || '',
+              username: chat.username || ''
+            };
           }
         } catch (e) {
           console.warn("Could not lookup Telegram chat:", e);
@@ -283,26 +353,31 @@ async function startServer() {
       const docRef = await adminDb.collection("special_test_results").add(docData);
 
       // Telegram orqali topshirgan bo'lsa, o'quvchiga natijasini xabar qilib yuboramiz
-      if (tgChatId) {
+      const botConfig = await getBotConfig();
+      if (tgChatId && bot && botConfig.autoSendSpecialResults && !botConfig.isPaused) {
         try {
-          const { bot } = await import('./src/server/bot');
-          if (bot) {
-            const ball = payload.ball ?? 0;
-            const grade = payload.grade ?? 'NC';
-            const score = payload.score ?? 0;
-            const total = payload.total ?? 55;
-            const testTitle = payload.testTitle || "Maxsus Test";
-            bot.telegram.sendMessage(
-              tgChatId,
-              `🎉 <b>${payload.studentName}</b>, siz <b>"${testTitle}"</b> testini muvaffaqiyatli topshirdingiz!\n\n` +
-              `📊 <b>Natijangiz:</b>\n` +
-              `✅ To'g'ri javoblar: <b>${score} / ${total} ta</b>\n` +
-              `📈 Rasch balli: <b>${ball} ball</b>\n` +
-              `🎖 Daraja: <b>${grade}</b>\n\n` +
-              `Wissen Edu orqali bilimingizni yuksaltirishda davom eting!`,
-              { parse_mode: 'HTML' }
-            ).catch((e: any) => console.error("TG Special Test student send error:", e));
-          }
+          const ball = payload.ball ?? 0;
+          const grade = payload.grade ?? 'NC';
+          const score = payload.score ?? 0;
+          const total = payload.total ?? 55;
+          const testTitle = payload.testTitle || "Maxsus Test";
+          bot.telegram.sendMessage(
+            tgChatId,
+            `🎉 <b>${escapeTelegramHtml(payload.studentName)}</b>, siz <b>"${escapeTelegramHtml(testTitle)}"</b> testini muvaffaqiyatli topshirdingiz!\n\n` +
+            `📊 <b>Natijangiz:</b>\n` +
+            `✅ To'g'ri javoblar: <b>${score} / ${total} ta</b>\n` +
+            `📈 Rasch balli: <b>${ball} ball</b>\n` +
+            `🎖 Daraja: <b>${escapeTelegramHtml(String(grade))}</b>\n\n` +
+            `Wissen Edu orqali bilimingizni yuksaltirishda davom eting!`,
+            { parse_mode: 'HTML' }
+          ).catch((e: any) => console.error("TG Special Test student send error:", e));
+
+          await logBotEvent(
+            'result_sent',
+            `Maxsus test natijasi yuborildi: ${payload.studentName}`,
+            `"${testTitle}" · ${ball} ball (${grade})`,
+            { telegramUserId: tgChatId, telegramUsername: tgUsername || undefined }
+          );
         } catch (tgErr) {
           console.warn("TG special test notify failed:", tgErr);
         }
@@ -608,6 +683,365 @@ app.get("/api/notification-debug", async (_req, res) => {
     }
   });
 
+  // --- Admin Telegram Bot Management Endpoints ---
+  const verifyBotAdmin = async (req: express.Request, res: express.Response): Promise<{ uid: string; fullName?: string } | null> => {
+    try {
+      const authHeader = req.headers.authorization;
+      if (!authHeader || !authHeader.startsWith("Bearer ")) {
+        res.status(401).json({ error: "Autentifikatsiya talab qilinadi" });
+        return null;
+      }
+
+      const token = authHeader.split("Bearer ")[1];
+      const verifier = getTokenVerifierAuth();
+      if (!verifier) {
+        res.status(500).json({ error: "Server auth tekshiruvchisi sozlanmagan" });
+        return null;
+      }
+
+      const decoded = await verifier.verifyIdToken(token);
+      if (!decoded?.uid) {
+        res.status(401).json({ error: "Yaroqsiz token" });
+        return null;
+      }
+
+      if (adminDb) {
+        const userDoc = await adminDb.collection("users").doc(decoded.uid).get();
+        if (!userDoc.exists || userDoc.data()?.role !== "admin") {
+          res.status(403).json({ error: "Faqat administrator ruxsatiga ega" });
+          return null;
+        }
+        return { uid: decoded.uid, fullName: userDoc.data()?.fullName };
+      }
+
+      // Fallback role verification via Firestore REST API when FIREBASE_SERVICE_ACCOUNT is not configured
+      let projectId = process.env.VITE_FIREBASE_PROJECT_ID || "";
+      const cfgPath = path.join(process.cwd(), "firebase-applet-config.json");
+      let databaseId = process.env.FIREBASE_DATABASE_ID || process.env.VITE_FIREBASE_DATABASE_ID || "(default)";
+      if (fs.existsSync(cfgPath)) {
+        try {
+          const parsed = JSON.parse(fs.readFileSync(cfgPath, "utf-8"));
+          if (!projectId && parsed.projectId) projectId = parsed.projectId;
+          if (parsed.databaseId) databaseId = parsed.databaseId;
+        } catch {}
+      }
+
+      if (!projectId) {
+        res.status(403).json({ error: "Admin huquqini tekshirib bo'lmadi" });
+        return null;
+      }
+
+      const restUrl = `https://firestore.googleapis.com/v1/projects/${encodeURIComponent(projectId)}/databases/${encodeURIComponent(databaseId)}/documents/users/${encodeURIComponent(decoded.uid)}`;
+      const restResp = await fetch(restUrl, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+
+      if (!restResp.ok) {
+        res.status(403).json({ error: "Foydalanuvchi rolini tasdiqlab bo'lmadi" });
+        return null;
+      }
+
+      const restData: any = await restResp.json();
+      const role = restData?.fields?.role?.stringValue;
+      const fullName = restData?.fields?.fullName?.stringValue;
+      if (role !== "admin") {
+        res.status(403).json({ error: "Faqat administrator ruxsatiga ega" });
+        return null;
+      }
+
+      return { uid: decoded.uid, fullName };
+    } catch (err: any) {
+      console.error("verifyBotAdmin error:", err);
+      res.status(401).json({ error: "Token muddati tugagan yoki noto'g'ri" });
+      return null;
+    }
+  };
+
+  app.get("/api/tg-bot/status", async (req, res) => {
+    const admin = await verifyBotAdmin(req, res);
+    if (!admin) return;
+
+    try {
+      const config = await getBotConfig(true);
+      const tokenConfigured = Boolean(process.env.BOT_TOKEN);
+      const adminSdkConfigured = Boolean(adminDb && adminAuth);
+      let botProfile: any = null;
+      let webhookUrl = "";
+      let pendingUpdates = 0;
+
+      if (bot) {
+        try {
+          const me = await Promise.race([
+            bot.telegram.getMe(),
+            new Promise<null>((resolve) => setTimeout(() => resolve(null), 4000)),
+          ]);
+          if (me) {
+            botProfile = {
+              id: me.id,
+              username: me.username,
+              first_name: me.first_name,
+              can_join_groups: me.can_join_groups,
+              can_read_all_group_messages: me.can_read_all_group_messages,
+              supports_inline_queries: me.supports_inline_queries,
+            };
+          }
+          const wh = await Promise.race([
+            bot.telegram.getWebhookInfo().catch(() => null),
+            new Promise<null>((resolve) => setTimeout(() => resolve(null), 3000)),
+          ]);
+          if (wh) {
+            webhookUrl = wh.url || "";
+            pendingUpdates = wh.pending_update_count || 0;
+          }
+        } catch (err) {
+          console.warn("Telegram getMe/getWebhookInfo failed:", err);
+        }
+      }
+
+      res.json({
+        tokenConfigured,
+        adminSdkConfigured,
+        isConnected: Boolean(botProfile),
+        botProfile,
+        webhookUrl,
+        pendingUpdates,
+        config,
+        recentMemoryLogs: getMemoryLogs(),
+      });
+    } catch (error: any) {
+      console.error("TG Bot status error:", error);
+      res.status(500).json({ error: error.message || "Bot holatini olishda xatolik" });
+    }
+  });
+
+  app.post("/api/tg-bot/config", async (req, res) => {
+    const admin = await verifyBotAdmin(req, res);
+    if (!admin) return;
+
+    try {
+      const body = req.body || {};
+      const nextPatch: Record<string, any> = {};
+
+      if (typeof body.isPaused === "boolean") nextPatch.isPaused = body.isPaused;
+      if (typeof body.allowBotLogin === "boolean") nextPatch.allowBotLogin = body.allowBotLogin;
+      if (typeof body.allowSpecialTests === "boolean") nextPatch.allowSpecialTests = body.allowSpecialTests;
+      if (typeof body.allowExamAccess === "boolean") nextPatch.allowExamAccess = body.allowExamAccess;
+      if (typeof body.autoSendSpecialResults === "boolean") nextPatch.autoSendSpecialResults = body.autoSendSpecialResults;
+      if (typeof body.autoSendExamResults === "boolean") nextPatch.autoSendExamResults = body.autoSendExamResults;
+      if (typeof body.notifyOnPaymentDeadline === "boolean") nextPatch.notifyOnPaymentDeadline = body.notifyOnPaymentDeadline;
+
+      if (typeof body.botUsername === "string" && body.botUsername.trim()) {
+        nextPatch.botUsername = body.botUsername.trim().replace(/^@+/, "").replace(/[^A-Za-z0-9_]/g, "");
+      }
+      if (typeof body.domain === "string" && body.domain.trim()) {
+        const cleanedDomain = body.domain.trim().replace(/\/+$/, "");
+        if (!isSafeHttpUrl(cleanedDomain)) {
+          return res.status(400).json({ error: "Noto'g'ri Mini App domen manzili (https://... bo'lishi kerak)" });
+        }
+        nextPatch.domain = cleanedDomain;
+      }
+      if (typeof body.welcomeMessage === "string") {
+        nextPatch.welcomeMessage = body.welcomeMessage.trim().slice(0, 2000);
+      }
+      if (typeof body.maintenanceMessage === "string") {
+        nextPatch.maintenanceMessage = body.maintenanceMessage.trim().slice(0, 1000);
+      }
+
+      const updated = await updateBotConfig(nextPatch);
+      await logBotEvent(
+        "config",
+        "Bot sozlamalari yangilandi",
+        `Holat: ${updated.isPaused ? "To'xtatilgan" : "Faol"} · Domen: ${updated.domain}`,
+        { telegramUsername: admin.fullName || "Admin" }
+      );
+
+      res.json({ success: true, config: updated });
+    } catch (error: any) {
+      console.error("TG Bot config update error:", error);
+      res.status(500).json({ error: error.message || "Sozlamalarni saqlashda xatolik" });
+    }
+  });
+
+  app.post("/api/tg-bot/sync-commands", async (req, res) => {
+    const admin = await verifyBotAdmin(req, res);
+    if (!admin) return;
+
+    try {
+      const result = await syncBotCommandsToTelegram();
+      if (!result.synced) {
+        return res.status(400).json({ error: result.reason || "Buyruqlarni sinxronlab bo'lmadi" });
+      }
+      res.json({ success: true });
+    } catch (error: any) {
+      console.error("TG sync commands error:", error);
+      res.status(500).json({ error: error.message || "Buyruqlarni sinxronlashda xatolik" });
+    }
+  });
+
+  app.post("/api/tg-bot/broadcast", notifLimiter, async (req, res) => {
+    const admin = await verifyBotAdmin(req, res);
+    if (!admin) return;
+
+    try {
+      const { message, target = "all", targetId = null, buttonText = "", buttonUrl = "", useWebApp = false, recipientChatIds = [] } = req.body || {};
+      const cleanMessage = typeof message === "string" ? message.trim() : "";
+
+      if (!cleanMessage || cleanMessage.length > 4000) {
+        return res.status(400).json({ error: "Xabar matni bo'sh yoki 4000 belgidan oshmasligi kerak" });
+      }
+
+      const cleanBtnText = typeof buttonText === "string" ? buttonText.trim().slice(0, 64) : "";
+      const cleanBtnUrl = typeof buttonUrl === "string" ? buttonUrl.trim() : "";
+      if (cleanBtnUrl && !isSafeHttpUrl(cleanBtnUrl)) {
+        return res.status(400).json({ error: "Tugma havolasi yaroqli https:// URL bo'lishi kerak" });
+      }
+
+      if (!bot) {
+        return res.status(400).json({ error: "BOT_TOKEN serverda sozlanmagan. Xabar yuborish uchun BOT_TOKEN muhit o'zgaruvchisini kiriting." });
+      }
+
+      const chatIdSet = new Set<string>();
+
+      if (adminDb) {
+        if (target === "user" && targetId) {
+          const uDoc = await adminDb.collection("users").doc(String(targetId)).get();
+          const cid = uDoc.data()?.telegramChatId;
+          if (cid) chatIdSet.add(String(cid));
+        } else if (target === "group" && targetId) {
+          const [byArray, bySingle] = await Promise.all([
+            adminDb.collection("users").where("groups", "array-contains", String(targetId)).get(),
+            adminDb.collection("users").where("groupId", "==", String(targetId)).get(),
+          ]);
+          byArray.forEach((d) => {
+            const cid = d.data()?.telegramChatId;
+            if (cid) chatIdSet.add(String(cid));
+          });
+          bySingle.forEach((d) => {
+            const cid = d.data()?.telegramChatId;
+            if (cid) chatIdSet.add(String(cid));
+          });
+        } else if (target === "special_test" && targetId) {
+          const resSnap = await adminDb.collection("special_test_results").where("testId", "==", String(targetId)).get();
+          resSnap.forEach((d) => {
+            const cid = d.data()?.telegramUserId || d.data()?.tgChatId;
+            if (cid) chatIdSet.add(String(cid));
+          });
+        } else {
+          const allUsers = await adminDb.collection("users").get();
+          allUsers.forEach((d) => {
+            const cid = d.data()?.telegramChatId;
+            if (cid) chatIdSet.add(String(cid));
+          });
+        }
+      } else if (Array.isArray(recipientChatIds)) {
+        recipientChatIds.slice(0, 1000).forEach((id: unknown) => {
+          const s = String(id || "").trim();
+          if (/^-?\d{4,20}$/.test(s)) chatIdSet.add(s);
+        });
+      }
+
+      const targetIds = Array.from(chatIdSet);
+      if (targetIds.length === 0) {
+        return res.status(400).json({ error: "Tanlangan auditoriyada Telegram ulangan foydalanuvchilar topilmadi" });
+      }
+
+      const sendOptions: Record<string, any> = {};
+      if (cleanBtnText && cleanBtnUrl) {
+        sendOptions.reply_markup = {
+          inline_keyboard: [[useWebApp ? { text: cleanBtnText, web_app: { url: cleanBtnUrl } } : { text: cleanBtnText, url: cleanBtnUrl }]],
+        };
+      }
+
+      let sent = 0;
+      let failed = 0;
+      for (const chatId of targetIds) {
+        try {
+          await bot.telegram.sendMessage(chatId, cleanMessage, sendOptions);
+          sent++;
+        } catch (err) {
+          failed++;
+        }
+        if (targetIds.length > 10) {
+          await new Promise((r) => setTimeout(r, 35));
+        }
+      }
+
+      let broadcastId: string | null = null;
+      if (adminDb) {
+        const bRef = await adminDb.collection("bot_broadcasts").add({
+          message: cleanMessage,
+          target,
+          targetId: targetId || null,
+          buttonText: cleanBtnText || null,
+          buttonUrl: cleanBtnUrl || null,
+          sentCount: sent,
+          failedCount: failed,
+          totalCount: targetIds.length,
+          createdBy: admin.uid,
+          createdByName: admin.fullName || "Admin",
+          createdAt: new Date().toISOString(),
+        });
+        broadcastId = bRef.id;
+      }
+
+      await logBotEvent(
+        "broadcast",
+        `Ommaviy xabar yuborildi (${target})`,
+        `${sent}/${targetIds.length} ta yetkazildi${failed > 0 ? ` · ${failed} ta xato` : ""}`,
+        { telegramUsername: admin.fullName || "Admin" }
+      );
+
+      res.json({ success: true, sent, failed, total: targetIds.length, broadcastId });
+    } catch (error: any) {
+      console.error("TG Broadcast error:", error);
+      res.status(500).json({ error: error.message || "Xabar yuborishda xatolik yuz berdi" });
+    }
+  });
+
+  app.post("/api/tg-bot/unlink-user", async (req, res) => {
+    const admin = await verifyBotAdmin(req, res);
+    if (!admin) return;
+
+    try {
+      const { userId, fullName } = req.body || {};
+      if (!userId || typeof userId !== "string") {
+        return res.status(400).json({ error: "Foydalanuvchi ID si ko'rsatilmadi" });
+      }
+
+      if (adminDb) {
+        await adminDb.collection("users").doc(userId).update({
+          telegramChatId: null,
+          telegramUsername: null,
+          telegramLinkedAt: null,
+        });
+      }
+
+      await logBotEvent(
+        "login",
+        `Admin Telegram ulanishini uzdi: ${fullName || userId}`,
+        `Admin: ${admin.fullName || admin.uid}`
+      );
+
+      res.json({ success: true });
+    } catch (error: any) {
+      console.error("TG Unlink error:", error);
+      res.status(500).json({ error: error.message || "Telegram hisobini uzishda xatolik" });
+    }
+  });
+
+  app.delete("/api/tg-bot/logs", async (req, res) => {
+    const admin = await verifyBotAdmin(req, res);
+    if (!admin) return;
+
+    try {
+      await clearMemoryAndDbLogs();
+      res.json({ success: true });
+    } catch (error: any) {
+      console.error("TG clear logs error:", error);
+      res.status(500).json({ error: error.message || "Jurnalni tozalashda xatolik" });
+    }
+  });
+
 
   // Payment deadline checking loop
   const checkPaymentDeadlines = async () => {
@@ -688,6 +1122,18 @@ app.get("/api/notification-debug", async (_req, res) => {
                      } catch(e) {}
                   }
                   
+                  // Also send payment deadline reminder via Telegram bot if configured
+                  const botConfig = await getBotConfig();
+                  if (bot && botConfig.notifyOnPaymentDeadline && !botConfig.isPaused && student.telegramChatId) {
+                    try {
+                      await bot.telegram.sendMessage(
+                        student.telegramChatId,
+                        `💳 <b>To'lov eslatmasi</b>\n\n${escapeTelegramHtml(bodyText)}`,
+                        { parse_mode: 'HTML' }
+                      );
+                    } catch {}
+                  }
+
                   await adminDb.collection('users').doc(student.id).update({
                      lastPaymentWarning: todayStr
                   });

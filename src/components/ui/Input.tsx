@@ -8,16 +8,16 @@ interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> {
 export const Input = React.forwardRef<HTMLInputElement, InputProps>(
   ({ className, label, ...props }, ref) => {
     return (
-      <div className="space-y-1">
+      <div className="space-y-1.5">
         {label && (
-          <label className="text-[11px] text-[color:var(--theme-text-primary)]/50 px-1 uppercase tracking-wider font-bold block">
+          <label className="text-[12px] text-white/65 font-semibold block">
             {label}
           </label>
         )}
         <input
           ref={ref}
           className={cn(
-            'w-full glass-panel p-3 outline-none focus:border-[#FEC204]/50 text-sm placeholder-[color:var(--theme-text-primary)]/30 text-[color:var(--theme-text-primary)] transition-colors',
+            'w-full bg-black/40 border border-white/10 rounded-xl px-3.5 h-11 outline-none focus:border-[#FEC204]/60 text-[13.5px] placeholder-white/30 text-white transition-colors',
             className
           )}
           {...props}

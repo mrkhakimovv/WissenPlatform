@@ -1,7 +1,19 @@
 import React, { useEffect, useState } from 'react';
-import { collection, onSnapshot, query, orderBy, limit, where, getDoc, doc } from 'firebase/firestore';
+import { collection, onSnapshot, query, where } from 'firebase/firestore';
 import { db } from '../../lib/firebase';
-import { Users, TrendingUp, Calendar, BookOpen } from 'lucide-react';
+import {
+  Users,
+  CheckCircle2,
+  FolderKanban,
+  CreditCard,
+  Award,
+  Globe,
+  Bot,
+  Megaphone,
+  ArrowUpRight,
+  AlertCircle,
+  Clock
+} from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
 
@@ -11,6 +23,7 @@ export default function AdminDashboard() {
   const [stats, setStats] = useState({
     students: 0,
     archivedStudents: 0,
+    unassignedCount: 0,
     paidThisMonth: 0,
     unpaidThisMonth: 0,
     attendanceRate: 0,
@@ -31,29 +44,27 @@ export default function AdminDashboard() {
 
     const qStudents = query(collection(db, 'users'), where('role', '==', 'student'));
     const unsubStudents = onSnapshot(qStudents, (snap) => {
-      let unassigned = false;
-      snap.docs.forEach(d => {
+      let unassignedCount = 0;
+      snap.docs.forEach((d) => {
         const data = d.data();
         const studentGroups = data.uGroups || data.groups || (data.groupId ? [data.groupId] : []);
         if (studentGroups.length === 0 && data.status !== 'archived') {
-           unassigned = true;
+          unassignedCount++;
         }
       });
-      const activeDocs = snap.docs.filter(d => d.data().status !== 'archived');
+      const activeDocs = snap.docs.filter((d) => d.data().status !== 'archived');
       const archivedCount = snap.docs.length - activeDocs.length;
-      setStats(s => ({ ...s, students: activeDocs.length, archivedStudents: archivedCount, hasUnassignedStudents: unassigned }));
+      setStats((s) => ({
+        ...s,
+        students: activeDocs.length,
+        archivedStudents: archivedCount,
+        unassignedCount,
+        hasUnassignedStudents: unassignedCount > 0
+      }));
     });
 
-    
     const qGroups = query(collection(db, 'groups'));
-    let groupsData = [];
-    const unsubGroups = onSnapshot(qGroups, (snap) => {
-      groupsData = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-      setStats(s => ({ ...s, groups: snap.docs.length }));
-      checkUpcomingClasses();
-    });
-
-    let intervalId;
+    let groupsData: any[] = [];
     const checkUpcomingClasses = () => {
       const now = new Date();
       const currentDay = now.getDay();
@@ -67,99 +78,301 @@ export default function AdminDashboard() {
         if (group.days && group.days.includes(currentDayId)) {
           const sched = group.schedule?.[currentDayId] || { startTime: group.startTime, endTime: group.endTime };
           if (sched && sched.startTime) {
-             const [h, m] = sched.startTime.split(':').map(Number);
-             const classTimeInMins = h * 60 + m;
-             const diff = classTimeInMins - currentTimeInMins;
-             // class starts in 10 minutes or less (and hasn't started more than 0 mins ago, to just flash before class)
-             // or let's say diff is between 0 and 10
-             if (diff >= 0 && diff <= 10) {
-               hasUpcoming = true;
-               break;
-             }
+            const [h, m] = sched.startTime.split(':').map(Number);
+            const classTimeInMins = h * 60 + m;
+            const diff = classTimeInMins - currentTimeInMins;
+            if (diff >= 0 && diff <= 10) {
+              hasUpcoming = true;
+              break;
+            }
           }
         }
       }
-      setStats(s => ({ ...s, hasUpcomingClass: hasUpcoming }));
+      setStats((s) => ({ ...s, hasUpcomingClass: hasUpcoming }));
     };
 
-    intervalId = setInterval(checkUpcomingClasses, 60000);
-    
-    const qSubjects = query(collection(db, 'subjects'));
-    const unsubSubjects = onSnapshot(qSubjects, (snap) => {
-      setStats(s => ({ ...s, subjects: snap.docs.length }));
+    const unsubGroups = onSnapshot(qGroups, (snap) => {
+      groupsData = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+      setStats((s) => ({ ...s, groups: snap.docs.length }));
+      checkUpcomingClasses();
     });
 
-    const qPayments = query(collection(db, 'payments'), where('month', '==', currentMonth), where('year', '==', currentYear));
+    const intervalId = setInterval(checkUpcomingClasses, 60000);
+
+    const qSubjects = query(collection(db, 'subjects'));
+    const unsubSubjects = onSnapshot(qSubjects, (snap) => {
+      setStats((s) => ({ ...s, subjects: snap.docs.length }));
+    });
+
+    const qPayments = query(
+      collection(db, 'payments'),
+      where('month', '==', currentMonth),
+      where('year', '==', currentYear)
+    );
     const unsubPayments = onSnapshot(qPayments, (snap) => {
       let paid = 0;
       let unpaid = 0;
-      snap.docs.forEach(doc => {
-        if(doc.data().status === 'paid') paid++;
+      snap.docs.forEach((doc) => {
+        if (doc.data().status === 'paid') paid++;
         else if (doc.data().status === 'unpaid') unpaid++;
       });
-      setStats(s => ({ ...s, paidThisMonth: paid, unpaidThisMonth: unpaid }));
+      setStats((s) => ({ ...s, paidThisMonth: paid, unpaidThisMonth: unpaid }));
     });
 
-    // Attendance rate for current month
     const qAttendance = query(collection(db, 'attendance'), where('date', '>=', startOfMonth));
     const unsubAttendance = onSnapshot(qAttendance, (snap) => {
       let present = 0;
-      snap.docs.forEach(doc => {
-        if(doc.data().status === 'present' || doc.data().present) present++;
+      snap.docs.forEach((doc) => {
+        if (doc.data().status === 'present' || doc.data().present) present++;
       });
       const total = snap.docs.length || 1;
-      setStats(s => ({ ...s, attendanceRate: snap.docs.length === 0 ? 0 : Math.round((present / total) * 100) }));
+      setStats((s) => ({
+        ...s,
+        attendanceRate: snap.docs.length === 0 ? 0 : Math.round((present / total) * 100)
+      }));
     });
 
-    return () => { 
-       unsubGroups(); clearInterval(intervalId); unsubStudents(); 
-       unsubSubjects(); 
-       unsubPayments(); 
-       unsubAttendance();
+    return () => {
+      unsubGroups();
+      clearInterval(intervalId);
+      unsubStudents();
+      unsubSubjects();
+      unsubPayments();
+      unsubAttendance();
     };
-  }, []);
+  }, [navigate, user?.role]);
+
+  const quickLinks = [
+    {
+      title: "O'quvchilar",
+      description: "Barcha faol va arxivdagi o'quvchilar ro'yxati",
+      path: '/admin/students',
+      icon: Users,
+      meta: `${stats.students} faol`
+    },
+    {
+      title: 'Guruhlar',
+      description: 'Dars jadvali, xonalar va guruh biriktirish',
+      path: '/admin/groups',
+      icon: FolderKanban,
+      meta: `${stats.groups} ta guruh`
+    },
+    {
+      title: 'Davomat',
+      description: "Kunlik dars qatnovini belgilash va tahlil",
+      path: '/admin/attendance',
+      icon: CheckCircle2,
+      meta: `${stats.attendanceRate}% ko'rsatkich`
+    },
+    {
+      title: "To'lovlar",
+      description: "Oylik to'lovlar nazorati va qarzdorliklar",
+      path: '/admin/payments',
+      icon: CreditCard,
+      meta: `${stats.paidThisMonth} to'langan`
+    },
+    {
+      title: 'Milliy Sertifikat',
+      description: 'Rasch modeli asosidagi testlar va natijalar',
+      path: '/admin/milliy-sertifikat',
+      icon: Award,
+      meta: 'Imtihonlar va testlar'
+    },
+    {
+      title: 'SAT Baza',
+      description: 'Raqamli SAT modullari, darslar va natijalar',
+      path: '/admin/sat-database',
+      icon: Globe,
+      meta: 'SAT moduli'
+    },
+    {
+      title: 'Telegram Bot',
+      description: 'Bot sozlamalari, xabarlar va ulanishlar',
+      path: '/admin/telegram-bot',
+      icon: Bot,
+      meta: 'Avtomatlashtirish'
+    },
+    {
+      title: 'Yangiliklar',
+      description: "O'quvchilar uchun e'lon va xabarnomalar",
+      path: '/admin/news',
+      icon: Megaphone,
+      meta: `${stats.subjects} ta fan`
+    }
+  ];
 
   return (
     <div className="space-y-6 md:space-y-8">
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6 w-full">
-        
-          <div onClick={() => navigate('/admin/students', { replace: true })} className="relative glass-panel p-4 md:p-6 border-l-4 border-[#FEC204] hover:scale-[1.02] transition-transform cursor-pointer">
-          {stats.hasUnassignedStudents && (
-             <div className="absolute inset-0 rounded-[1.5rem] border-2 border-[#FEC204] shadow-[0_0_15px_rgba(254,194,4,0.5)] animate-pulse pointer-events-none z-10"></div>
-          )}
-
-          <p className="text-[9px] md:text-[11px] uppercase tracking-[2px] font-bold text-white/40 mb-1">O'quvchilar</p>
-          <p className="text-[26px] md:text-[32px] font-[900] tracking-[-1px] text-white">{stats.students}</p>
-          <p className="text-xs font-bold mt-1.5 flex items-center gap-2">
-            <span className="text-[#4ade80]">+ Barcha</span>
-            {stats.archivedStudents > 0 && <span className="text-white/40">&bull; {stats.archivedStudents} arxivda</span>}
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+        <div>
+          <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#FEC204]">
+            Boshqaruv markazi
           </p>
+          <h1 className="text-xl md:text-2xl font-extrabold text-white tracking-tight mt-0.5">
+            Umumiy ko&apos;rsatkichlar
+          </h1>
         </div>
-        
-        <div onClick={() => navigate('/admin/attendance', { replace: true })} className="relative glass-panel p-4 md:p-6 border-l-4 border-[#FEC204] hover:scale-[1.02] transition-transform cursor-pointer">
-          {stats.hasUpcomingClass && (
-             <div className="absolute inset-0 rounded-[1.5rem] border-2 border-[#FEC204] shadow-[0_0_15px_rgba(254,194,4,0.5)] animate-pulse pointer-events-none z-10"></div>
-          )}
-          <p className="text-[9px] md:text-[11px] uppercase tracking-[2px] font-bold text-white/40 mb-1">Davomat %</p>
-          <p className="text-[26px] md:text-[32px] font-[900] tracking-[-1px] text-white">{stats.attendanceRate}%</p>
-          <div className="w-full h-1.5 bg-[#f0f0f0]/20 rounded-full mt-2 overflow-hidden">
-            <div className="bg-[#FEC204] h-full" style={{ width: `${stats.attendanceRate}%` }}></div>
-          </div>
-        </div>
-
-        <div onClick={() => navigate('/admin/groups', { replace: true })} className="glass-panel p-4 md:p-6 border-l-4 border-[#FEC204] hover:scale-[1.02] transition-transform cursor-pointer">
-          <p className="text-[9px] md:text-[11px] uppercase tracking-[2px] font-bold text-white/40 mb-1">Guruhlar</p>
-          <p className="text-[26px] md:text-[32px] font-[900] tracking-[-1px] text-white">{stats.groups}</p>
-          <p className="text-xs font-bold text-white/40 mt-1.5">Aktiv guruhlar</p>
-        </div>
-
-        <div onClick={() => navigate('/admin/payments')} className="glass-panel p-4 md:p-6 border-l-4 border-[#FEC204] hover:scale-[1.02] transition-transform cursor-pointer">
-          <p className="text-[9px] md:text-[11px] uppercase tracking-[2px] font-bold text-white/40 mb-1">To'lovlar</p>
-          <p className="text-[26px] md:text-[32px] font-[900] tracking-[-1px] text-white">{stats.paidThisMonth}</p>
-          <p className="text-xs font-bold text-white/40 mt-1.5">Shu oyda to'laganlar</p>
-        </div>
+        <p className="text-xs font-medium text-white/45 tabular-nums">
+          {new Date().toLocaleDateString('uz-UZ', { day: 'numeric', month: 'long', year: 'numeric' })}
+        </p>
       </div>
 
+      {/* KPI Cards */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5 md:gap-4 w-full">
+        <button
+          type="button"
+          onClick={() => navigate('/admin/students', { replace: true })}
+          className="text-left bg-[#141417] hover:bg-[#18181c] border border-white/[0.08] hover:border-white/[0.16] rounded-2xl p-4 md:p-5 transition-all cursor-pointer group"
+        >
+          <div className="flex items-center justify-between mb-3">
+            <span className="text-[11px] uppercase tracking-[0.14em] font-bold text-white/45">
+              O&apos;quvchilar
+            </span>
+            <div className="w-8 h-8 rounded-lg bg-[#FEC204]/10 border border-[#FEC204]/20 flex items-center justify-center text-[#FEC204]">
+              <Users size={15} />
+            </div>
+          </div>
+          <p className="text-2xl md:text-3xl font-extrabold tracking-tight text-white tabular-nums">
+            {stats.students}
+          </p>
+          <div className="flex items-center flex-wrap gap-2 mt-2 text-xs font-medium">
+            {stats.hasUnassignedStudents ? (
+              <span className="inline-flex items-center gap-1 text-[#FEC204]">
+                <AlertCircle size={12} />
+                <span className="tabular-nums">{stats.unassignedCount} guruhsiz</span>
+              </span>
+            ) : (
+              <span className="text-emerald-400">Barchasi biriktirilgan</span>
+            )}
+            {stats.archivedStudents > 0 && (
+              <span className="text-white/40 tabular-nums">· {stats.archivedStudents} arxiv</span>
+            )}
+          </div>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => navigate('/admin/attendance', { replace: true })}
+          className="text-left bg-[#141417] hover:bg-[#18181c] border border-white/[0.08] hover:border-white/[0.16] rounded-2xl p-4 md:p-5 transition-all cursor-pointer group"
+        >
+          <div className="flex items-center justify-between mb-3">
+            <span className="text-[11px] uppercase tracking-[0.14em] font-bold text-white/45">
+              Davomat
+            </span>
+            <div className="w-8 h-8 rounded-lg bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400">
+              <CheckCircle2 size={15} />
+            </div>
+          </div>
+          <p className="text-2xl md:text-3xl font-extrabold tracking-tight text-white tabular-nums">
+            {stats.attendanceRate}%
+          </p>
+          <div className="mt-2.5 space-y-1.5">
+            <div className="w-full h-1.5 bg-white/[0.07] rounded-full overflow-hidden">
+              <div
+                className="bg-[#FEC204] h-full rounded-full transition-all duration-500"
+                style={{ width: `${stats.attendanceRate}%` }}
+              />
+            </div>
+            {stats.hasUpcomingClass && (
+              <p className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#FEC204]">
+                <Clock size={11} />
+                <span>Yaqin daqiqalarda dars bor</span>
+              </p>
+            )}
+          </div>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => navigate('/admin/groups', { replace: true })}
+          className="text-left bg-[#141417] hover:bg-[#18181c] border border-white/[0.08] hover:border-white/[0.16] rounded-2xl p-4 md:p-5 transition-all cursor-pointer group"
+        >
+          <div className="flex items-center justify-between mb-3">
+            <span className="text-[11px] uppercase tracking-[0.14em] font-bold text-white/45">
+              Guruhlar
+            </span>
+            <div className="w-8 h-8 rounded-lg bg-white/[0.05] border border-white/10 flex items-center justify-center text-white/75">
+              <FolderKanban size={15} />
+            </div>
+          </div>
+          <p className="text-2xl md:text-3xl font-extrabold tracking-tight text-white tabular-nums">
+            {stats.groups}
+          </p>
+          <p className="text-xs font-medium text-white/45 mt-2 tabular-nums">
+            Aktiv guruh · {stats.subjects} ta fan
+          </p>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => navigate('/admin/payments')}
+          className="text-left bg-[#141417] hover:bg-[#18181c] border border-white/[0.08] hover:border-white/[0.16] rounded-2xl p-4 md:p-5 transition-all cursor-pointer group"
+        >
+          <div className="flex items-center justify-between mb-3">
+            <span className="text-[11px] uppercase tracking-[0.14em] font-bold text-white/45">
+              To&apos;lovlar
+            </span>
+            <div className="w-8 h-8 rounded-lg bg-[#FEC204]/10 border border-[#FEC204]/20 flex items-center justify-center text-[#FEC204]">
+              <CreditCard size={15} />
+            </div>
+          </div>
+          <p className="text-2xl md:text-3xl font-extrabold tracking-tight text-white tabular-nums">
+            {stats.paidThisMonth}
+          </p>
+          <p className="text-xs font-medium text-white/45 mt-2 tabular-nums">
+            Shu oyda to&apos;laganlar
+            {stats.unpaidThisMonth > 0 ? ` · ${stats.unpaidThisMonth} kutilmoqda` : ''}
+          </p>
+        </button>
+      </div>
+
+      {/* Quick Navigation Modules */}
+      <div className="space-y-3.5">
+        <div className="flex items-center justify-between">
+          <h2 className="text-sm font-bold text-white/85 tracking-tight">
+            Tezkor boshqaruv bo&apos;limlari
+          </h2>
+          <span className="text-[11px] font-medium text-white/40">
+            Kerakli modulga o&apos;ting
+          </span>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3.5">
+          {quickLinks.map((item) => {
+            const Icon = item.icon;
+            return (
+              <button
+                key={item.path}
+                type="button"
+                onClick={() => navigate(item.path)}
+                className="text-left bg-[#141417] hover:bg-[#18181d] border border-white/[0.08] hover:border-[#FEC204]/35 rounded-2xl p-4 transition-all group flex flex-col justify-between gap-4 cursor-pointer"
+              >
+                <div className="flex items-start justify-between gap-3">
+                  <div className="w-10 h-10 rounded-xl bg-white/[0.04] group-hover:bg-[#FEC204]/12 border border-white/[0.08] group-hover:border-[#FEC204]/25 flex items-center justify-center text-white/75 group-hover:text-[#FEC204] transition-colors shrink-0">
+                    <Icon size={18} />
+                  </div>
+                  <ArrowUpRight
+                    size={16}
+                    className="text-white/25 group-hover:text-[#FEC204] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all shrink-0"
+                  />
+                </div>
+
+                <div>
+                  <h3 className="text-sm font-bold text-white group-hover:text-[#FEC204] transition-colors">
+                    {item.title}
+                  </h3>
+                  <p className="text-xs text-white/45 mt-1 line-clamp-2 leading-relaxed">
+                    {item.description}
+                  </p>
+                  <p className="text-[11px] font-semibold text-white/60 mt-2.5 tabular-nums">
+                    {item.meta}
+                  </p>
+                </div>
+              </button>
+            );
+          })}
+        </div>
+      </div>
     </div>
   );
 }

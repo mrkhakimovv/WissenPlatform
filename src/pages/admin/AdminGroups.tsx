@@ -124,72 +124,122 @@ export default function AdminGroups() {
   };
 
   return (
-    <div className="space-y-4">
-      <div className="flex items-center justify-between mb-2">
-        <h1 className="text-[20px] font-black tracking-[-0.5px] text-white">Guruhlar</h1>
-        <button 
+    <div className="space-y-5 pb-6">
+      <div className="flex items-center justify-between gap-4">
+        <div>
+          <h1 className="text-xl md:text-2xl font-extrabold tracking-tight text-white">Guruhlar</h1>
+          <p className="text-xs font-semibold text-white/45 mt-0.5 tabular-nums">
+            Jami {groups.length} ta faol guruh
+          </p>
+        </div>
+        <button
+          type="button"
           onClick={() => {
             setEditingGroup(null);
-            setFormData({ name: '', subject: '', teacherName: '', days: [], startTime: '', endTime: '', schedule: {}, monthlyFee: '' });
+            setFormData({
+              name: '',
+              subject: '',
+              teacherName: '',
+              days: [],
+              startTime: '',
+              endTime: '',
+              schedule: {},
+              monthlyFee: ''
+            });
             setIsModalOpen(true);
           }}
-          className="w-10 h-10 rounded-[12px] bg-[#FEC204] flex items-center justify-center text-[#000] shadow-sm transform active:scale-95 transition-all"
+          className="h-10 px-4 rounded-xl bg-[#FEC204] hover:bg-[#eab308] flex items-center justify-center gap-2 text-[#09090b] font-bold text-xs md:text-sm transition-colors whitespace-nowrap"
         >
-          <Plus size={20} strokeWidth={3} />
+          <Plus size={16} strokeWidth={2.5} />
+          <span>Yangi guruh</span>
         </button>
       </div>
 
       <div className="relative">
-        <div className="absolute left-4 top-1/2 -translate-y-1/2">
-          <Search size={16} className="text-white/40" />
-        </div>
-        <input 
+        <Search size={16} className="text-white/40 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+        <input
           type="text"
           placeholder="Guruh nomini qidirish..."
-          value={searchTerm || ""}
-          onChange={e => setSearchTerm(e.target.value)}
-          className="w-full glass-panel p-3 outline-none focus:border-[#FEC204]/50 text-sm text-white/90 pl-11 !rounded-[10px]"
+          value={searchTerm || ''}
+          onChange={(e) => setSearchTerm(e.target.value)}
+          className="w-full bg-[#141417] border border-white/10 h-11 pl-10 pr-4 rounded-xl outline-none focus:border-[#FEC204]/60 text-sm text-white placeholder:text-white/35 transition-colors"
         />
       </div>
 
-      <div className="flex flex-col gap-3 mt-4 pb-20">
+      <div className="flex flex-col gap-3 pb-16">
         {filteredGroups.length === 0 ? (
-          <div className="glass-panel p-4 border-dashed flex flex-col items-center justify-center py-10 opacity-70">
-            <Users size={32} className="text-white/40 mb-3" />
-            <p className="text-[14px] font-bold text-white/40">Guruhlar topilmadi</p>
+          <div className="bg-[#141417] border border-dashed border-white/15 rounded-2xl flex flex-col items-center justify-center py-12 text-center">
+            <Users size={28} className="text-white/35 mb-3" />
+            <p className="text-sm font-bold text-white/55">Guruhlar topilmadi</p>
           </div>
         ) : (
-          filteredGroups.map(group => (
-            <div key={group.id} className="glass-panel p-4 !rounded-[8px] flex flex-col sm:flex-row sm:items-center justify-between gap-4 active:border-[rgba(254,194,4,0.4)] transition-colors hover:border-[rgba(254,194,4,0.3)]">
-              <div className="flex-1 pr-2">
-                <h3 className="text-[14px] font-[700] text-white">{group.name || "Nomsiz guruh"}</h3>
-                <p className="text-[11px] text-white/40 mt-1 font-medium flex items-center gap-2 flex-wrap">
-                  {group.subject || "Fan ko'rsatilmagan"} • {group.teacherName || "O'qituvchi tanlanmagan"}
-                  {(group.days?.length > 0) && (
-                    <span className="inline-flex items-center gap-1 flex-wrap">
-                      {WEEKDAYS.filter(w => group.days.includes(w.id)).map(w => {
-                        const sched = group.schedule?.[w.id] || { startTime: group.startTime || '', endTime: group.endTime || '' };
-                        return (
-                          <span key={w.id} className="bg-white/5 px-2 py-0.5 rounded text-[10px]">
-                            {w.label} {sched.startTime ? `${sched.startTime}${sched.endTime ? `-${sched.endTime}` : ''}` : ''}
-                          </span>
-                        );
-                      })}
+          filteredGroups.map((group) => (
+            <div
+              key={group.id}
+              className="bg-[#141417] border border-white/[0.08] hover:border-white/[0.16] p-4 md:p-5 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-4 transition-colors"
+            >
+              <div className="flex-1 min-w-0">
+                <div className="flex items-center gap-2.5 flex-wrap">
+                  <h3 className="text-base font-bold text-white">{group.name || 'Nomsiz guruh'}</h3>
+                  {group.monthlyFee && (
+                    <span className="text-xs font-semibold text-[#FEC204] tabular-nums">
+                      {Number(group.monthlyFee).toLocaleString()} so&apos;m
                     </span>
                   )}
-                </p>
-              </div>
-              <div className="flex items-center gap-4">
-                <div className="text-center mr-2">
-                  <span className="text-[18px] font-[800] text-[#FEC204] tracking-[-0.5px] leading-none">{getStudentCount(group.id)}</span>
-                  <p className="text-[9px] uppercase tracking-[1px] font-bold text-white/40">o'quvchi</p>
                 </div>
-                <button onClick={() => openEdit(group)} className="w-8 h-8 rounded-lg bg-white/5 flex items-center justify-center text-white/60 hover:text-white transition-colors">
-                  <Edit2 size={14} />
-                </button>
-                <button onClick={() => handleDelete(group.id)} className="w-8 h-8 rounded-lg bg-red-500/10 flex items-center justify-center text-red-500 hover:bg-red-500/20 transition-colors">
-                  <Trash2 size={14} />
-                </button>
+                <p className="text-xs text-white/50 mt-1 font-medium flex items-center gap-2 flex-wrap">
+                  <span>{group.subject || "Fan ko'rsatilmagan"}</span>
+                  <span className="text-white/25">·</span>
+                  <span>{group.teacherName || "O'qituvchi tanlanmagan"}</span>
+                </p>
+                {group.days?.length > 0 && (
+                  <div className="flex items-center gap-1.5 flex-wrap mt-2.5 tabular-nums">
+                    {WEEKDAYS.filter((w) => group.days.includes(w.id)).map((w) => {
+                      const sched = group.schedule?.[w.id] || {
+                        startTime: group.startTime || '',
+                        endTime: group.endTime || ''
+                      };
+                      return (
+                        <span
+                          key={w.id}
+                          className="bg-black/40 border border-white/[0.08] text-white/75 px-2.5 py-1 rounded-lg text-[11px] font-medium"
+                        >
+                          {w.label}
+                          {sched.startTime ? ` · ${sched.startTime}${sched.endTime ? `-${sched.endTime}` : ''}` : ''}
+                        </span>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+
+              <div className="flex items-center justify-between sm:justify-end gap-3 pt-3 sm:pt-0 border-t sm:border-t-0 border-white/[0.06] shrink-0">
+                <div className="text-left sm:text-right sm:mr-2">
+                  <span className="text-lg font-extrabold text-[#FEC204] tabular-nums leading-none">
+                    {getStudentCount(group.id)}
+                  </span>
+                  <p className="text-[10px] uppercase tracking-wider font-bold text-white/40 mt-0.5">
+                    o&apos;quvchi
+                  </p>
+                </div>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => openEdit(group)}
+                    aria-label="Tahrirlash"
+                    className="w-9 h-9 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] flex items-center justify-center text-white/70 hover:text-white transition-colors"
+                  >
+                    <Edit2 size={15} />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleDelete(group.id)}
+                    aria-label="O'chirish"
+                    className="w-9 h-9 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 flex items-center justify-center text-rose-400 transition-colors"
+                  >
+                    <Trash2 size={15} />
+                  </button>
+                </div>
               </div>
             </div>
           ))
@@ -197,45 +247,84 @@ export default function AdminGroups() {
       </div>
 
       {isModalOpen && (
-        <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex flex-col items-center justify-end md:justify-center animate-in fade-in duration-200">
-          <div className="w-full md:w-[400px] bg-[#0d0d0d] border border-white/10 rounded-t-[20px] md:rounded-[20px] p-5 animate-in slide-in-from-bottom-10 md:slide-in-from-bottom-0 md:zoom-in-95 max-h-[85vh] overflow-y-auto">
+        <div className="fixed inset-0 bg-black/75 backdrop-blur-sm z-50 flex flex-col items-center justify-end md:justify-center">
+          <div className="w-full md:w-[440px] bg-[#141417] border border-white/10 rounded-t-2xl md:rounded-2xl p-6 max-h-[88vh] overflow-y-auto custom-scrollbar shadow-2xl">
             <div className="flex justify-between items-center mb-5">
-              <h2 className="text-[18px] font-black tracking-tight text-white">{editingGroup ? 'Guruhni tahrirlash' : 'Yangi guruh'}</h2>
-              <button onClick={() => setIsModalOpen(false)} className="p-2 bg-white/5 rounded-full text-white/40"><X size={16} /></button>
+              <h2 className="text-lg font-bold text-white">{editingGroup ? 'Guruhni tahrirlash' : 'Yangi guruh'}</h2>
+              <button
+                type="button"
+                onClick={() => setIsModalOpen(false)}
+                className="w-8 h-8 bg-white/[0.05] hover:bg-white/[0.1] rounded-xl text-white/60 hover:text-white flex items-center justify-center transition-colors"
+              >
+                <X size={16} />
+              </button>
             </div>
-            
+
             <form onSubmit={handleSave} className="space-y-4">
-              <input placeholder="Guruh nomi" value={formData.name || ""} onChange={e=>setFormData({...formData, name: e.target.value})} className="w-full glass-panel p-3 outline-none focus:border-[#FEC204]/50 text-sm placeholder-white/30" />
-              
-              <input type="number" onWheel={(e) => (e.target as HTMLInputElement).blur()} placeholder="Oylik to'lov summasi (so'm)" value={formData.monthlyFee || ""} onChange={e=>setFormData({...formData, monthlyFee: e.target.value})} className="w-full glass-panel p-3 outline-none focus:border-[#FEC204]/50 text-sm placeholder-white/30" />
-              
-              <select value={formData.subject || ""} onChange={e=>setFormData({...formData, subject: e.target.value})} className="w-full glass-panel p-3 outline-none focus:border-[#FEC204]/50 text-sm text-[color:var(--theme-text-primary)] appearance-none" style={{ colorScheme: "dark" }}>
-                <option value="" disabled>Fanni tanlang</option>
-                {subjects.map(s => <option key={s.id} value={s.name || ""} className="bg-[#1a1a1a]">{s.name}</option>)}
+              <input
+                required
+                placeholder="Guruh nomi"
+                value={formData.name || ''}
+                onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                className="w-full bg-black/40 border border-white/10 rounded-xl px-3.5 h-11 outline-none focus:border-[#FEC204]/60 text-sm text-white placeholder:text-white/30"
+              />
+
+              <input
+                type="number"
+                onWheel={(e) => (e.target as HTMLInputElement).blur()}
+                placeholder="Oylik to'lov summasi (so'm)"
+                value={formData.monthlyFee || ''}
+                onChange={(e) => setFormData({ ...formData, monthlyFee: e.target.value })}
+                className="w-full bg-black/40 border border-white/10 rounded-xl px-3.5 h-11 outline-none focus:border-[#FEC204]/60 text-sm text-white placeholder:text-white/30"
+              />
+
+              <select
+                value={formData.subject || ''}
+                onChange={(e) => setFormData({ ...formData, subject: e.target.value })}
+                className="w-full bg-black/40 border border-white/10 rounded-xl px-3.5 h-11 outline-none focus:border-[#FEC204]/60 text-sm text-white appearance-none [color-scheme:dark]"
+              >
+                <option value="" disabled>
+                  Fanni tanlang
+                </option>
+                {subjects.map((s) => (
+                  <option key={s.id} value={s.name || ''} className="bg-[#141417]">
+                    {s.name}
+                  </option>
+                ))}
               </select>
 
-              <select value={formData.teacherName || ""} onChange={e=>setFormData({...formData, teacherName: e.target.value})} className="w-full glass-panel p-3 outline-none focus:border-[#FEC204]/50 text-sm text-[color:var(--theme-text-primary)] appearance-none" style={{ colorScheme: "dark" }}>
-                <option value="" disabled>O'qituvchini tanlang</option>
-                {teachers.map(t => <option key={t.id} value={t.fullName || ""} className="bg-[#1a1a1a]">{t.fullName}</option>)}
+              <select
+                value={formData.teacherName || ''}
+                onChange={(e) => setFormData({ ...formData, teacherName: e.target.value })}
+                className="w-full bg-black/40 border border-white/10 rounded-xl px-3.5 h-11 outline-none focus:border-[#FEC204]/60 text-sm text-white appearance-none [color-scheme:dark]"
+              >
+                <option value="" disabled>
+                  O&apos;qituvchini tanlang
+                </option>
+                {teachers.map((t) => (
+                  <option key={t.id} value={t.fullName || ''} className="bg-[#141417]">
+                    {t.fullName}
+                  </option>
+                ))}
               </select>
 
               <div className="space-y-2">
-                <label className="text-[11px] text-white/50 px-1 uppercase tracking-wider font-bold block">Dars kunlari</label>
+                <label className="text-xs text-white/60 font-bold block">Dars kunlari</label>
                 <div className="flex flex-wrap gap-2">
-                  {WEEKDAYS.map(day => (
+                  {WEEKDAYS.map((day) => (
                     <button
                       key={day.id}
                       type="button"
                       onClick={() => {
-                        const days = formData.days.includes(day.id) 
-                          ? formData.days.filter(d => d !== day.id)
+                        const days = formData.days.includes(day.id)
+                          ? formData.days.filter((d) => d !== day.id)
                           : [...formData.days, day.id];
-                        setFormData({...formData, days});
+                        setFormData({ ...formData, days });
                       }}
-                      className={`w-9 h-9 rounded-full text-[12px] font-bold transition-colors ${
-                        formData.days.includes(day.id) 
-                        ? 'bg-[#FEC204] text-black' 
-                        : 'bg-white/5 text-white/60 border border-white/10 hover:bg-white/10'
+                      className={`w-10 h-10 rounded-xl text-xs font-bold transition-colors ${
+                        formData.days.includes(day.id)
+                          ? 'bg-[#FEC204] text-[#09090b]'
+                          : 'bg-black/40 text-white/65 border border-white/10 hover:text-white'
                       }`}
                     >
                       {day.label}
@@ -245,54 +334,58 @@ export default function AdminGroups() {
               </div>
 
               {formData.days.length > 0 && (
-                <div className="space-y-3 mt-4">
-                  <label className="text-[11px] text-white/50 px-1 uppercase tracking-wider font-bold block mb-2">Dars vaqtlari</label>
-                  {WEEKDAYS.filter(w => formData.days.includes(w.id)).map(day => {
-                    const sched = formData.schedule[day.id] || { startTime: formData.startTime || '', endTime: formData.endTime || '' };
+                <div className="space-y-2.5 pt-1">
+                  <label className="text-xs text-white/60 font-bold block">Dars vaqtlari</label>
+                  {WEEKDAYS.filter((w) => formData.days.includes(w.id)).map((day) => {
+                    const sched = formData.schedule[day.id] || {
+                      startTime: formData.startTime || '',
+                      endTime: formData.endTime || ''
+                    };
                     return (
-                      <div key={day.id} className="flex items-center gap-3 bg-white/5 p-2 rounded-xl border border-white/10">
-                        <span className="text-[12px] font-bold text-[#FEC204] w-8 text-center">{day.label}</span>
-                        <div className="flex-1">
-                          <input 
-                            type="time" 
-                            value={sched.startTime || ""} 
-                            onChange={e => setFormData({
-                              ...formData, 
+                      <div
+                        key={day.id}
+                        className="flex items-center gap-2.5 bg-black/35 p-2.5 rounded-xl border border-white/[0.08]"
+                      >
+                        <span className="text-xs font-bold text-[#FEC204] w-8 text-center">{day.label}</span>
+                        <input
+                          type="time"
+                          value={sched.startTime || ''}
+                          onChange={(e) =>
+                            setFormData({
+                              ...formData,
                               schedule: { ...formData.schedule, [day.id]: { ...sched, startTime: e.target.value } }
-                            })} 
-                            className="w-full bg-black/20 rounded-lg p-2 outline-none focus:border-[#FEC204]/50 border border-transparent text-sm text-white" 
-                            style={{ colorScheme: "dark" }} 
-                          />
-                        </div>
-                        <span className="text-white/40">-</span>
-                        <div className="flex-1">
-                          <input 
-                            type="time" 
-                            value={sched.endTime || ""} 
-                            onChange={e => setFormData({
-                              ...formData, 
+                            })
+                          }
+                          className="flex-1 bg-[#141417] rounded-lg px-2.5 h-9 outline-none focus:border-[#FEC204]/60 border border-white/10 text-xs text-white [color-scheme:dark]"
+                        />
+                        <span className="text-white/35">-</span>
+                        <input
+                          type="time"
+                          value={sched.endTime || ''}
+                          onChange={(e) =>
+                            setFormData({
+                              ...formData,
                               schedule: { ...formData.schedule, [day.id]: { ...sched, endTime: e.target.value } }
-                            })} 
-                            className="w-full bg-black/20 rounded-lg p-2 outline-none focus:border-[#FEC204]/50 border border-transparent text-sm text-white" 
-                            style={{ colorScheme: "dark" }} 
-                          />
-                        </div>
+                            })
+                          }
+                          className="flex-1 bg-[#141417] rounded-lg px-2.5 h-9 outline-none focus:border-[#FEC204]/60 border border-white/10 text-xs text-white [color-scheme:dark]"
+                        />
                       </div>
                     );
                   })}
                 </div>
               )}
-              
-              <div className="pt-2">
-                <button type="submit" className="w-full py-3 bg-[#FEC204] text-black font-bold rounded-[12px] text-sm active:scale-[0.98] transition-transform">
-                  Saqlash
-                </button>
-              </div>
+
+              <button
+                type="submit"
+                className="w-full h-11 bg-[#FEC204] hover:bg-[#eab308] text-[#09090b] font-bold rounded-xl text-sm transition-colors mt-2"
+              >
+                Saqlash
+              </button>
             </form>
           </div>
         </div>
       )}
-
     </div>
   );
 }

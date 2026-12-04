@@ -33,6 +33,8 @@ export default function AdminTestBuilder({ initialData, onClose, onSave }: Props
   const [activeQuestion, setActiveQuestion] = useState<number>(0);
   const [isSaving, setIsSaving] = useState(false);
   const [isFastAnswerModeOpen, setIsFastAnswerModeOpen] = useState(false);
+  const [isImageModalOpen, setIsImageModalOpen] = useState(false);
+  const [imageUrlInput, setImageUrlInput] = useState('');
 
   const updateQuestion = (index: number, field: keyof TestQuestion, value: any) => {
     const newQuestions = [...testData.questions];
@@ -83,18 +85,18 @@ export default function AdminTestBuilder({ initialData, onClose, onSave }: Props
   const ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
 
   return createPortal(
-    <div className="fixed inset-0 bg-[#0d0d0d] z-[9999] flex flex-col animate-in fade-in zoom-in-95 duration-200">
+    <div className="fixed inset-0 bg-[#09090b] z-[9999] flex flex-col">
       {/* Header */}
-      <div className="flex items-center justify-between p-4 border-b border-white/10 shrink-0 bg-[#121212]">
+      <div className="flex items-center justify-between p-4 border-b border-white/[0.08] shrink-0 bg-[#111114]">
         <div>
-          <h2 className="text-lg font-black text-white">{testData.title}</h2>
-          <p className="text-xs text-white/50">{testData.testType} • {testData.questionCount} ta savol</p>
+          <h2 className="text-lg font-bold text-white">{testData.title}</h2>
+          <p className="text-xs text-white/50 tabular-nums">{testData.testType} · {testData.questionCount} ta savol</p>
         </div>
-        <div className="flex items-center gap-3">
-          <button onClick={onClose} className="px-4 py-2 rounded-lg bg-white/5 text-white/70 hover:bg-white/10 hover:text-white transition-colors text-sm font-bold">
+        <div className="flex items-center gap-2.5">
+          <button onClick={onClose} className="px-4 h-9 rounded-xl bg-white/[0.04] border border-white/[0.08] text-white/75 hover:bg-white/10 hover:text-white transition-colors text-sm font-medium">
             Yopish
           </button>
-          <button onClick={handleSave} disabled={isSaving} className="px-4 py-2 rounded-lg bg-[#FEC204] text-black hover:opacity-90 transition-colors text-sm font-bold flex items-center gap-2">
+          <button onClick={handleSave} disabled={isSaving} className="px-4 h-9 rounded-xl bg-[#FEC204] hover:bg-[#eab308] text-[#09090b] transition-colors text-sm font-semibold flex items-center gap-2 disabled:opacity-50">
             {isSaving ? 'Saqlanmoqda...' : 'Saqlash'}
           </button>
         </div>
@@ -102,49 +104,49 @@ export default function AdminTestBuilder({ initialData, onClose, onSave }: Props
 
       <div className="flex flex-1 overflow-hidden min-w-0">
         {/* Sidebar */}
-        <div className="w-64 border-r border-white/10 bg-[#0a0a0a] flex flex-col p-2 gap-1 overflow-hidden">
+        <div className="w-64 border-r border-white/[0.08] bg-[#111114] flex flex-col p-2.5 gap-1 overflow-hidden">
           <div className="flex-1 overflow-y-auto custom-scrollbar flex flex-col gap-1">
             {testData.questions.map((q, i) => (
               <button
                 key={q.id}
                 onClick={() => { setActiveQuestion(i); setIsFastAnswerModeOpen(false); }}
-                className={`w-full text-left p-3 rounded-lg flex items-center justify-between transition-colors shrink-0 ${activeQuestion === i ? 'bg-white/10 text-white' : 'text-white/50 hover:bg-white/5'}`}
+                className={`w-full text-left px-3 py-2.5 rounded-xl flex items-center justify-between transition-colors shrink-0 ${activeQuestion === i && !isFastAnswerModeOpen ? 'bg-[#FEC204]/15 text-[#FEC204] border border-[#FEC204]/25' : 'text-white/55 hover:bg-white/[0.04] hover:text-white border border-transparent'}`}
               >
-                <span className="font-bold text-sm">Savol {i + 1}</span>
+                <span className="font-semibold text-sm tabular-nums">Savol {i + 1}</span>
                 {q.text.trim() && <CheckCircle2 size={14} className="text-[#FEC204]" />}
               </button>
             ))}
           </div>
-          <div className="mt-2 pt-2 border-t border-white/10 shrink-0">
+          <div className="mt-2 pt-2 border-t border-white/[0.08] shrink-0">
             <button
                onClick={() => setIsFastAnswerModeOpen(true)}
-               className="w-full py-3 px-4 bg-[#FEC204]/10 text-[#FEC204] hover:bg-[#FEC204]/20 rounded-lg font-bold text-sm transition-colors flex items-center justify-center gap-2"
+               className="w-full h-10 px-4 bg-[#FEC204]/10 border border-[#FEC204]/20 text-[#FEC204] hover:bg-[#FEC204]/20 rounded-xl font-semibold text-sm transition-colors flex items-center justify-center gap-2"
             >
-               <CheckCircle2 size={18} /> To'g'ri javoblar
+               <CheckCircle2 size={16} /> To'g'ri javoblar
             </button>
           </div>
         </div>
 
         {/* Main Editor */}
         {isFastAnswerModeOpen ? (
-          <div className="flex-1 overflow-y-auto p-6 md:p-8 bg-[#121212] custom-scrollbar">
+          <div className="flex-1 overflow-y-auto p-6 md:p-8 bg-[#09090b] custom-scrollbar">
               <div className="flex items-center justify-between mb-6">
-                 <h2 className="text-xl font-black text-white">To'g'ri javoblarni tez kiritish</h2>
+                 <h2 className="text-xl font-bold text-white">To'g'ri javoblarni tez kiritish</h2>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4">
                 {testData.questions.map((q, i) => (
-                  <div key={q.id} className="bg-white/5 rounded-xl p-4 flex flex-col items-center gap-3 border border-white/10 relative">
+                  <div key={q.id} className="bg-[#141417] rounded-2xl p-4 flex flex-col items-center gap-3 border border-white/[0.08] relative">
                     <div className="flex items-center gap-2">
-                      <span className="font-bold text-white/70 text-lg">{i + 1}-savol</span>
+                      <span className="font-bold text-white/80 text-base tabular-nums">{i + 1}-savol</span>
                       <button 
                         onClick={() => updateQuestion(i, 'isOpenEnded', !q.isOpenEnded)}
-                        className={`p-1.5 rounded-md transition-colors ${q.isOpenEnded ? 'bg-[#FEC204] text-black' : 'bg-white/10 text-white/40 hover:bg-white/20 hover:text-white'}`}
-                        title={q.isOpenEnded ? "Test turiga o'tkazish" : "Yopiq savol (matnli) ga o'tkazish"}
+                        className={`p-1.5 rounded-lg transition-colors ${q.isOpenEnded ? 'bg-[#FEC204] text-[#09090b]' : 'bg-white/[0.06] text-white/50 hover:bg-white/10 hover:text-white'}`}
+                        title={q.isOpenEnded ? "Test turiga o'tkazish" : "Ochiq savol (matnli) ga o'tkazish"}
                       >
                         <Type size={14} />
                       </button>
                     </div>
-                    <div className="flex gap-2 w-full justify-center">
+                    <div className="flex gap-2 w-full justify-center flex-wrap">
                       {q.isOpenEnded ? (
                         <MathAnswerField
                           value={q.correctAnswerText || ''}
@@ -156,7 +158,7 @@ export default function AdminTestBuilder({ initialData, onClose, onSave }: Props
                           <button 
                             key={optIdx}
                             onClick={() => updateQuestion(i, 'correctOptionIndex', optIdx)}
-                            className={`w-10 h-10 rounded-full border-2 flex items-center justify-center font-bold text-sm transition-all duration-200 ${q.correctOptionIndex === optIdx ? 'border-[#FEC204] bg-[#FEC204] text-black shadow-[0_0_15px_rgba(254,194,4,0.4)] scale-110' : 'border-white/20 text-white/40 hover:border-white/50 hover:text-white'}`}
+                            className={`w-9 h-9 rounded-xl border flex items-center justify-center font-bold text-sm transition-colors ${q.correctOptionIndex === optIdx ? 'border-[#FEC204] bg-[#FEC204] text-[#09090b]' : 'border-white/10 bg-black/30 text-white/55 hover:border-white/30 hover:text-white'}`}
                           >
                             {ALPHABET[optIdx]}
                           </button>
@@ -168,16 +170,16 @@ export default function AdminTestBuilder({ initialData, onClose, onSave }: Props
               </div>
           </div>
         ) : (
-        <div className="flex-1 min-w-0 flex flex-col lg:flex-row overflow-hidden bg-[#0d0d0d]">
+        <div className="flex-1 min-w-0 flex flex-col lg:flex-row overflow-hidden bg-[#09090b]">
            {/* Editor panel */}
-           <div className="flex-1 min-w-0 flex flex-col border-r border-white/10 overflow-y-auto custom-scrollbar p-6">
+           <div className="flex-1 min-w-0 flex flex-col border-r border-white/[0.08] overflow-y-auto custom-scrollbar p-6">
               
               <div className="mb-6">
                 <div className="flex items-center justify-between mb-2">
-                  <label className="text-sm font-bold text-white/70">Savol matni (LaTeX formatida)</label>
-                  <button className="flex items-center gap-1.5 text-[#FEC204] text-xs font-bold hover:underline" onClick={() => {
-                     const url = prompt("Rasm URL manzilini kiriting:");
-                     if (url) updateQuestion(activeQuestion, 'imageUrl', url);
+                  <label className="text-xs font-semibold uppercase tracking-wider text-white/55">Savol matni (LaTeX formatida)</label>
+                  <button type="button" className="flex items-center gap-1.5 text-[#FEC204] text-xs font-semibold hover:underline" onClick={() => {
+                     setImageUrlInput(currentQ.imageUrl || '');
+                     setIsImageModalOpen(true);
                   }}>
                     <ImageIcon size={14} /> Rasm qo'shish
                   </button>
@@ -185,13 +187,13 @@ export default function AdminTestBuilder({ initialData, onClose, onSave }: Props
                 <textarea 
                   value={currentQ.text}
                   onChange={(e) => updateQuestion(activeQuestion, 'text', e.target.value)}
-                  className="w-full h-32 glass-panel p-4 outline-none focus:border-[#FEC204]/50 text-sm custom-scrollbar"
+                  className="w-full h-32 bg-black/40 border border-white/10 rounded-xl p-4 outline-none focus:border-[#FEC204] text-sm text-white placeholder:text-white/30 custom-scrollbar"
                   placeholder="Misol: $\int_0^1 x^2 dx$ qanchaga teng?"
                 />
                 {currentQ.imageUrl && (
                    <div className="mt-3 relative inline-block group">
-                      <img src={currentQ.imageUrl} alt="Savol rasmi" className="max-h-32 rounded border border-white/10" />
-                      <button onClick={() => updateQuestion(activeQuestion, 'imageUrl', '')} className="absolute top-1 right-1 bg-black/60 p-1 rounded text-red-500 opacity-0 group-hover:opacity-100 transition-opacity">
+                      <img src={currentQ.imageUrl} alt="Savol rasmi" className="max-h-32 rounded-xl border border-white/10" />
+                      <button onClick={() => updateQuestion(activeQuestion, 'imageUrl', '')} className="absolute top-1.5 right-1.5 bg-black/70 p-1.5 rounded-lg text-red-400 opacity-0 group-hover:opacity-100 transition-opacity">
                         <Trash2 size={14} />
                       </button>
                    </div>
@@ -200,18 +202,18 @@ export default function AdminTestBuilder({ initialData, onClose, onSave }: Props
 
               <div className="space-y-4">
                  <div className="flex items-center justify-between">
-                   <label className="text-sm font-bold text-white/70">
+                   <label className="text-xs font-semibold uppercase tracking-wider text-white/55">
                      {currentQ.isOpenEnded ? "To'g'ri javob (Ochiq savol)" : "Variantlar"}
                    </label>
                    <button 
                      onClick={() => updateQuestion(activeQuestion, 'isOpenEnded', !currentQ.isOpenEnded)}
-                     className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-colors ${currentQ.isOpenEnded ? 'bg-[#FEC204] text-black' : 'bg-white/10 text-white hover:bg-white/20'}`}
+                     className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold transition-colors ${currentQ.isOpenEnded ? 'bg-[#FEC204] text-[#09090b]' : 'bg-white/[0.06] border border-white/[0.08] text-white/80 hover:bg-white/10'}`}
                    >
                      <Type size={14} /> {currentQ.isOpenEnded ? "Test (Yopiq) qilish" : "Ochiq savol qilish"}
                    </button>
                  </div>
                  {currentQ.isOpenEnded ? (
-                   <div className="bg-white/5 p-4 rounded-xl border border-white/10">
+                   <div className="bg-[#141417] p-4 rounded-xl border border-white/[0.08]">
                       <MathAnswerField
                         value={currentQ.correctAnswerText || ''}
                         onChange={(latex) => updateQuestion(activeQuestion, 'correctAnswerText', latex)}
@@ -221,10 +223,10 @@ export default function AdminTestBuilder({ initialData, onClose, onSave }: Props
                  ) : (
                  <div className="space-y-3">
                    {currentQ.options.map((opt, optIndex) => (
-                    <div key={optIndex} className={`flex items-start gap-3 p-4 rounded-xl border transition-all ${currentQ.correctOptionIndex === optIndex ? 'border-[#FEC204] bg-[#FEC204]/5' : 'border-white/10 bg-white/5'}`}>
+                    <div key={optIndex} className={`flex items-start gap-3 p-4 rounded-xl border transition-colors ${currentQ.correctOptionIndex === optIndex ? 'border-[#FEC204]/50 bg-[#FEC204]/[0.06]' : 'border-white/[0.08] bg-[#141417]'}`}>
                        <button 
                          onClick={() => updateQuestion(activeQuestion, 'correctOptionIndex', optIndex)}
-                         className={`mt-1.5 w-6 h-6 rounded-full shrink-0 flex items-center justify-center border-2 transition-colors ${currentQ.correctOptionIndex === optIndex ? 'border-[#FEC204] bg-[#FEC204] text-black' : 'border-white/20 text-transparent hover:border-white/40'}`}
+                         className={`mt-1.5 w-6 h-6 rounded-lg shrink-0 flex items-center justify-center border transition-colors ${currentQ.correctOptionIndex === optIndex ? 'border-[#FEC204] bg-[#FEC204] text-[#09090b]' : 'border-white/20 text-transparent hover:border-white/40'}`}
                        >
                          {currentQ.correctOptionIndex === optIndex && <CheckCircle2 size={14} />}
                        </button>
@@ -233,7 +235,7 @@ export default function AdminTestBuilder({ initialData, onClose, onSave }: Props
                           <textarea
                               value={opt}
                              onChange={(e) => updateOption(activeQuestion, optIndex, e.target.value)}
-                             className="w-full glass-panel pl-8 p-3 outline-none focus:border-[#FEC204]/50 text-sm min-h-[50px] custom-scrollbar"
+                             className="w-full bg-black/40 border border-white/10 rounded-xl pl-8 p-3 outline-none focus:border-[#FEC204] text-sm text-white placeholder:text-white/30 min-h-[50px] custom-scrollbar"
                              placeholder="Variant matni..."
                           />
                        </div>
@@ -245,8 +247,8 @@ export default function AdminTestBuilder({ initialData, onClose, onSave }: Props
            </div>
 
            {/* Preview panel */}
-           <div className="flex-1 min-w-0 bg-[#121212] overflow-y-auto custom-scrollbar p-6">
-              <h3 className="text-sm font-bold text-white/40 mb-4 uppercase tracking-wider">Ko'rinish (Preview)</h3>
+           <div className="flex-1 min-w-0 bg-[#111114] overflow-y-auto custom-scrollbar p-6">
+              <h3 className="text-xs font-semibold text-white/45 mb-4 uppercase tracking-wider">Ko'rinish (Preview)</h3>
               
               <div className="bg-white text-black p-6 rounded-xl shadow-lg min-h-[300px] w-full overflow-hidden">
                  <div className="mb-4 max-w-none whitespace-pre-wrap overflow-x-auto custom-scrollbar" style={{ wordBreak: "break-word", overflowWrap: "anywhere" }}>
@@ -283,6 +285,28 @@ export default function AdminTestBuilder({ initialData, onClose, onSave }: Props
         </div>
         )}
       </div>
+      {isImageModalOpen && (
+        <div className="fixed inset-0 bg-black/75 backdrop-blur-sm z-[10000] flex items-center justify-center p-4" onClick={() => setIsImageModalOpen(false)}>
+          <div className="bg-[#141417] border border-white/[0.08] rounded-2xl w-full max-w-sm p-5 shadow-2xl" onClick={e => e.stopPropagation()}>
+            <h3 className="text-base font-bold text-white mb-3">Rasm URL manzili</h3>
+            <input
+              type="url"
+              autoFocus
+              value={imageUrlInput}
+              onChange={(e) => setImageUrlInput(e.target.value)}
+              placeholder="https://..."
+              className="w-full bg-black/40 border border-white/10 rounded-xl h-11 px-3.5 text-sm text-white placeholder:text-white/30 outline-none focus:border-[#FEC204] mb-4"
+            />
+            <div className="flex gap-2.5">
+              <button type="button" onClick={() => setIsImageModalOpen(false)} className="flex-1 h-10 rounded-xl border border-white/10 text-white/70 text-sm font-medium hover:bg-white/5">Bekor qilish</button>
+              <button type="button" onClick={() => {
+                if (imageUrlInput.trim()) updateQuestion(activeQuestion, 'imageUrl', imageUrlInput.trim());
+                setIsImageModalOpen(false);
+              }} className="flex-1 h-10 rounded-xl bg-[#FEC204] hover:bg-[#eab308] text-[#09090b] text-sm font-semibold">Qo'shish</button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>,
     document.body
   );
